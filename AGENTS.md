@@ -8,16 +8,16 @@ Read this file completely before you change anything. ioBroker changes faster th
 
 - Language: TypeScript, compiled by `build-adapter` from `src/` into `build/`. Never edit `build/`.
 - Minimum Node.js version: 22. Do not use APIs that are newer.
-- Build output (`build/`, the built admin UI in `admin/`, `widgets/`, see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
+- Build output (`build/`, the built admin UI in `admin/`, see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
 
 | Path | Purpose |
 | --- | --- |
 | `io-package.json` | ioBroker metadata: name, titles, news, dependencies, default config (`native`), objects created on install |
 | `package.json` | npm metadata, dependencies and scripts |
-| `src/main.ts` | Adapter code, starts in `onReady()` |
+| `src/main.ts` | Adapter process. LUNA is a web extension, so the process only checks `native.webInstance` and stays running (do not terminate it, the integration test treats that as a crash) |
+| `src/lib/web-extension.ts` | The web extension (`common.webExtension`), loaded by the `web` adapter: `new LunaWebExtension(server, webSettings, adapter, instanceSettings, app)`. It uses the adapter object and the express app of the web instance and must stop everything in `unload()` |
 | `src/lib/adapter-config.d.ts` | Types of `this.config`, keep them in sync with `native` in `io-package.json` |
 | `src-admin/` | Admin UI (React 19, MUI, `@iobroker/gui-components`, Vite) with its own `package.json`. `npm run build:react` builds it into `admin/`. Never edit the build output in `admin/` (`admin/assets/`, `admin/index_m.html`) |
-| `src-widgets/` | vis-2 widgets (React and TypeScript) with their own `package.json`. `npm run build:widgets` builds them into `widgets/`. Never edit `widgets/` |
 | `test/` | Package tests and integration tests |
 | `.github/workflows/test-and-release.yml` | CI: checks, tests on all supported Node.js versions and OSes, release to npm |
 
@@ -27,7 +27,6 @@ Read this file completely before you change anything. ioBroker changes faster th
 - `npm run check`: type-check the code.
 - `npm run lint`: ESLint with `@iobroker/eslint-config`.
 - `npm run lint:react`: ESLint for `src-admin`.
-- `npm run lint:widgets`: ESLint for `src-widgets`.
 - `npm test`: unit tests and package tests (`package.json` and `io-package.json`).
 - `npm run test:integration`: starts a real js-controller with the adapter and checks that it runs.
 - `npm run translate`: translates new English texts into all languages (see below).
@@ -42,7 +41,6 @@ A change is finished only when these commands pass, and you have run them yourse
 - `npm run check`
 - `npm run lint`
 - `npm run lint:react`
-- `npm run lint:widgets`
 - `npm test`
 - `npm run test:integration`
 
@@ -138,11 +136,6 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 - The React UI lives in `src-admin/src/`: `App` and `components/Settings` for the settings page. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
 - Texts: `I18n.t("English text")` with the translations in `src-admin/src/i18n/<lang>.json`. Add new texts to `en.json`, then run `npm run translate`.
 - Build with `npm run build:react`, develop with `npm run watch:react`. Install packages for the UI in `src-admin/`, not in the root.
-
-### vis-2 widgets
-
-- The widgets are React components in `src-widgets/src/` based on `@iobroker/types-vis-2`. Build with `npm run build:widgets`; install packages for the widgets in `src-widgets/`.
-- Widget texts are in `src-widgets/src/i18n/<lang>.json`. `npm run translate` does not find them automatically: add new texts to `en.json` and pass the file with `--base`.
 
 ### Translations, README and documentation
 

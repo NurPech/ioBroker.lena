@@ -34,20 +34,6 @@ updates:
     cooldown:
       default-days: 7
 
-  - package-ecosystem: npm
-    directory: "/src-widgets"
-    schedule:
-      interval: "cron"
-      cronjob: "12 0 8 * *"
-      timezone: "Europe/Berlin"
-    open-pull-requests-limit: 15
-    assignees:
-      - NurPech
-    versioning-strategy: increase
-    # Wait a week before updating to new versions, security updates are not delayed
-    cooldown:
-      default-days: 7
-
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

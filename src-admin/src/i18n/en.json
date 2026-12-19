@@ -1,5 +1,5 @@
 {
     "luna adapter settings": "Adapter settings for luna",
-    "option1": "option1",
-    "option2": "option2"
+    "webInstance": "Web instance",
+    "webInstanceHelp": "Web instance that serves LUNA, e.g. web.0. Use * for all web instances."
 }

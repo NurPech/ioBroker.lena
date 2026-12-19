@@ -4,8 +4,8 @@
 declare global {
     namespace ioBroker {
         interface AdapterConfig {
-            option1: boolean;
-            option2: string;
+            /** Web instance that loads the extension, e.g. "web.0", or "*" for all web instances */
+            webInstance: string;
         }
     }
 }

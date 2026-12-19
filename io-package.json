@@ -64,21 +64,8 @@
         "loglevel": "info",
         "tier": 3,
         "nogit": true,
-        "visWidgets": {
-            "LunaWidgets": {
-                "i18n": "component",
-                "name": "LunaWidgets",
-                "url": "luna/customWidgets.js",
-                "bundlerType": "module",
-                "components": [
-                    "LunaWidget"
-                ]
-            }
-        },
-        "restartAdapters": [
-            "vis-2"
-        ],
         "mode": "daemon",
+        "webExtension": "build/lib/web-extension.js",
         "type": "visualization",
         "compact": true,
         "connectionType": "local",
@@ -99,8 +86,7 @@
         ]
     },
     "native": {
-        "option1": true,
-        "option2": "42"
+        "webInstance": "*"
     },
     "objects": [],
     "instanceObjects": []

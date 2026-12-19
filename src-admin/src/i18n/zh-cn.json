@@ -1,5 +1,5 @@
 {
     "luna adapter settings": "luna的适配器设置",
-    "option1": "选项1",
-    "option2": "选项2"
+    "webInstance": "Web 实例",
+    "webInstanceHelp": "提供 LUNA 的 Web 实例，例如 web.0。使用 * 表示所有 Web 实例。"
 }

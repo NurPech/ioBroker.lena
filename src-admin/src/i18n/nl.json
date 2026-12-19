@@ -1,5 +1,5 @@
 {
     "luna adapter settings": "Adapterinstellingen voor luna",
-    "option1": "optie1",
-    "option2": "optie2"
+    "webInstance": "Web-instantie",
+    "webInstanceHelp": "Web-instantie die LUNA aanbiedt, bijv. web.0. Gebruik * voor alle web-instanties."
 }

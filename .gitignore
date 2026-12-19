@@ -25,10 +25,3 @@ admin/assets/
 admin/index_m.html
 src-admin/node_modules/
 src-admin/build/
-
-# vis-2 widgets, built from src-widgets with "npm run build:widgets"
-widgets/
-src-widgets/node_modules/
-src-widgets/build/
-src-widgets/.__mf__temp/
-src-widgets/.mf/

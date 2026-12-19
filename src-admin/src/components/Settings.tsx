@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Box, Checkbox, FormControlLabel, TextField } from '@mui/material';
+import { Box, TextField } from '@mui/material';
 import { I18n } from '@iobroker/gui-components';
 
 interface SettingsProps {
@@ -10,27 +10,19 @@ interface SettingsProps {
 }
 
 /**
- * The settings of the adapter. Add your own settings here.
+ * The settings of the adapter.
  * The labels are translated in i18n/*.json.
  */
 export default function Settings(props: SettingsProps): React.JSX.Element {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, p: 2 }}>
-            <FormControlLabel
-                control={
-                    <Checkbox
-                        checked={!!props.native.option1}
-                        onChange={e => props.onChange('option1', e.target.checked)}
-                    />
-                }
-                label={I18n.t('option1')}
-            />
             <TextField
                 variant="standard"
-                label={I18n.t('option2')}
+                label={I18n.t('webInstance')}
+                helperText={I18n.t('webInstanceHelp')}
                 type="text"
-                value={props.native.option2 ?? ''}
-                onChange={e => props.onChange('option2', e.target.value)}
+                value={props.native.webInstance ?? ''}
+                onChange={e => props.onChange('webInstance', e.target.value)}
             />
         </Box>
     );

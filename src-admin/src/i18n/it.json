@@ -1,5 +1,5 @@
 {
     "luna adapter settings": "Impostazioni dell'adattatore per luna",
-    "option1": "opzione1",
-    "option2": "opzione2"
+    "webInstance": "Istanza web",
+    "webInstanceHelp": "Istanza web che serve LUNA, ad es. web.0. Usa * per tutte le istanze web."
 }
