@@ -86,7 +86,8 @@
         ]
     },
     "native": {
-        "webInstance": "*"
+        "webInstance": "*",
+        "shares": []
     },
     "objects": [],
     "instanceObjects": []
