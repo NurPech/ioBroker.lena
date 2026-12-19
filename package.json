@@ -1,0 +1,84 @@
+{
+  "name": "iobroker.luna",
+  "version": "0.0.1",
+  "description": "LUNA (Limited Untrusted Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
+  "author": {
+    "name": "m1kad0",
+    "email": "leonie+iobroker@sgessinger.de"
+  },
+  "contributors": [],
+  "homepage": "https://github.com/NurPech/ioBroker.luna",
+  "license": "MIT",
+  "keywords": [
+    "ioBroker",
+    "security",
+    "guest access",
+    "smarthome"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NurPech/ioBroker.luna.git"
+  },
+  "engines": {
+    "node": ">= 22"
+  },
+  "dependencies": {
+    "@iobroker/adapter-core": "^3.5.0"
+  },
+  "devDependencies": {
+    "@alcalzone/release-script": "^5.2.1",
+    "@alcalzone/release-script-plugin-iobroker": "^5.2.0",
+    "@alcalzone/release-script-plugin-license": "^5.2.2",
+    "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
+    "@iobroker/adapter-dev": "^2.0.0",
+    "@iobroker/build-tools": "^4.0.0",
+    "@iobroker/dev-server": "^0.9.2",
+    "@iobroker/eslint-config": "^2.3.4",
+    "@iobroker/testing": "^6.3.6",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/iobroker": "npm:@iobroker/types@^8.0.2",
+    "@types/node": "^22.20.8",
+    "rimraf": "^6.1.5",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  },
+  "main": "build/main.js",
+  "files": [
+    "admin{,/!(src)/**}/!(tsconfig|tsconfig.*|.eslintrc).{json,json5}",
+    "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
+    "admin/assets/",
+    "build/",
+    "widgets/",
+    "www/",
+    "io-package.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prebuild": "rimraf build",
+    "build": "build-adapter ts && npm run build:react && npm run build:widgets",
+    "watch": "build-adapter ts --watch",
+    "prebuild:ts": "rimraf build",
+    "build:ts": "build-adapter ts",
+    "watch:ts": "build-adapter ts --watch",
+    "test:unit": "mocha --config test/mocharc.custom.json \"src/**/*.test.ts\"",
+    "test:package": "mocha test/package --exit",
+    "test:integration": "mocha test/integration --exit",
+    "test": "npm run test:unit && npm run test:package",
+    "check": "tsc --noEmit",
+    "lint": "eslint -c eslint.config.mjs .",
+    "build:react": "tsx tasks.ts --react",
+    "watch:react": "npm --prefix src-admin run watch",
+    "lint:react": "npm --prefix src-admin run lint",
+    "build:widgets": "tsx tasks.ts --widgets",
+    "lint:widgets": "npm --prefix src-widgets run lint",
+    "translate": "translate-adapter",
+    "release": "release-script",
+    "dev-server": "dev-server"
+  },
+  "bugs": {
+    "url": "https://github.com/NurPech/ioBroker.luna/issues"
+  },
+  "readmeFilename": "README.md"
+}

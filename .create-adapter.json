@@ -1,0 +1,46 @@
+{
+    "cli": true,
+    "target": "directory",
+    "adapterName": "luna",
+    "title": "Limited Untrusted Named Access",
+    "description": "LUNA (Limited Untrusted Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
+    "keywords": [
+        "ioBroker",
+        "security",
+        "guest access",
+        "smarthome"
+    ],
+    "expert": "no",
+    "features": [
+        "adapter",
+        "vis"
+    ],
+    "adminFeatures": [],
+    "type": "visualization",
+    "widgetIsMainFunction": "additional",
+    "startMode": "daemon",
+    "connectionType": "local",
+    "dataSource": "push",
+    "connectionIndicator": "no",
+    "language": "TypeScript",
+    "nodeVersion": "22",
+    "adminUi": "react",
+    "tools": [
+        "ESLint"
+    ],
+    "eslintConfig": "official",
+    "releaseScript": "yes",
+    "devServer": "local",
+    "devServerPort": 8081,
+    "indentation": "Space (4)",
+    "quotes": "single",
+    "authorName": "m1kad0",
+    "authorGithub": "NurPech",
+    "authorEmail": "leonie+iobroker@sgessinger.de",
+    "gitRemoteProtocol": "HTTPS",
+    "gitCommit": "no",
+    "defaultBranch": "main",
+    "license": "MIT License",
+    "dependabot": "yes",
+    "creatorVersion": "4.3.0"
+}

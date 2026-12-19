@@ -1,0 +1,34 @@
+# No dot-directories except github/vscode
+.*/
+!.vscode/
+!.github/
+
+*.code-workspace
+node_modules
+nbproject
+
+# npm package files
+iobroker.*.tgz
+
+Thumbs.db
+.commitinfo
+
+# i18n intermediate files
+admin/i18n/flat.txt
+admin/i18n/*/flat.txt
+
+# adapter code, built from src with "npm run build" (io-package.json: common.nogit)
+build/
+
+# admin UI, built from src-admin with "npm run build:react"
+admin/assets/
+admin/index_m.html
+src-admin/node_modules/
+src-admin/build/
+
+# vis-2 widgets, built from src-widgets with "npm run build:widgets"
+widgets/
+src-widgets/node_modules/
+src-widgets/build/
+src-widgets/.__mf__temp/
+src-widgets/.mf/

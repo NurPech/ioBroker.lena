@@ -1,0 +1,107 @@
+{
+    "common": {
+        "name": "luna",
+        "version": "0.0.1",
+        "news": {
+            "0.0.1": {
+                "en": "initial release",
+                "de": "Erstveröffentlichung",
+                "ru": "Начальная версия",
+                "pt": "lançamento inicial",
+                "nl": "Eerste uitgave",
+                "fr": "Première version",
+                "it": "Versione iniziale",
+                "es": "Versión inicial",
+                "pl": "Pierwsze wydanie",
+                "uk": "Початкова версія",
+                "zh-cn": "首次出版"
+            }
+        },
+        "titleLang": {
+            "en": "Limited Untrusted Named Access",
+            "de": "Begrenzter, nicht vertrauenswürdiger benannter Zugriff",
+            "ru": "Ограниченный ненадежный именованный доступ",
+            "pt": "Acesso nomeado não confiável limitado",
+            "nl": "Beperkte niet-vertrouwde toegang op naam",
+            "fr": "Accès nommé non fiable limité",
+            "it": "Accesso denominato non attendibile limitato",
+            "es": "Acceso con nombre limitado que no es de confianza",
+            "pl": "Ograniczony niezaufany dostęp nazwany",
+            "uk": "Обмежений ненадійний іменований доступ",
+            "zh-cn": "有限的不受信任的命名访问"
+        },
+        "desc": {
+            "en": "LUNA (Limited Untrusted Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
+            "de": "LUNA (Limited Untrusted Named Access) ist eine leichte ioBroker-Weberweiterung zum Teilen von Whitelist-Status über ablaufende, widerrufbare Links – kein Benutzerkonto erforderlich.",
+            "ru": "LUNA (ограниченный незаверенный именованный доступ) — это легкое веб-расширение ioBroker, позволяющее делиться состояниями из белого списка через истекающие отзывные ссылки — учетная запись пользователя не требуется.",
+            "pt": "LUNA (Limited Untrusted Named Access) é uma extensão web leve do ioBroker para compartilhar estados da lista de permissões por meio de links expirados e revogáveis ​​– sem necessidade de conta de usuário.",
+            "nl": "LUNA (Limited Untrusted Named Access) is een lichtgewicht ioBroker-webextensie om statussen op de witte lijst te delen via verlopende, herroepbare links - geen gebruikersaccount vereist.",
+            "fr": "LUNA (Limited Untrusted Named Access) est une extension Web légère d'ioBroker permettant de partager des états sur liste blanche via des liens expirants et révocables - aucun compte utilisateur n'est requis.",
+            "it": "LUNA (Limited Untrusted Named Access) è un'estensione web leggera di ioBroker per condividere gli stati inseriti nella whitelist tramite collegamenti revocabili in scadenza, senza bisogno di un account utente.",
+            "es": "LUNA (Acceso con nombre limitado y no confiable) es una extensión web liviana de ioBroker para compartir estados incluidos en la lista blanca a través de enlaces revocables y que vencen; no se requiere una cuenta de usuario.",
+            "pl": "LUNA (Limited Untrusted Named Access) to lekkie rozszerzenie internetowe ioBroker umożliwiające udostępnianie stanów znajdujących się na białej liście za pośrednictwem wygasających, odwołalnych linków — nie jest wymagane konto użytkownika.",
+            "uk": "LUNA (Обмежений ненадійний іменований доступ) — це легке веб-розширення ioBroker для обміну станами з білого списку за допомогою посилань, термін дії яких закінчується, а обліковий запис користувача не потрібен.",
+            "zh-cn": "LUNA（有限不受信任的命名访问）是一个轻量级的 ioBroker Web 扩展，可通过过期、可撤销的链接共享白名单状态，无需用户帐户。"
+        },
+        "authors": [
+            "m1kad0 <leonie+iobroker@sgessinger.de>"
+        ],
+        "keywords": [
+            "ioBroker",
+            "security",
+            "guest access",
+            "smarthome"
+        ],
+        "licenseInformation": {
+            "type": "free",
+            "license": "MIT"
+        },
+        "platform": "Javascript/Node.js",
+        "icon": "luna.png",
+        "enabled": true,
+        "extIcon": "https://raw.githubusercontent.com/NurPech/ioBroker.luna/main/admin/luna.png",
+        "readme": "https://github.com/NurPech/ioBroker.luna/blob/main/README.md",
+        "loglevel": "info",
+        "tier": 3,
+        "nogit": true,
+        "visWidgets": {
+            "LunaWidgets": {
+                "i18n": "component",
+                "name": "LunaWidgets",
+                "url": "luna/customWidgets.js",
+                "bundlerType": "module",
+                "components": [
+                    "LunaWidget"
+                ]
+            }
+        },
+        "restartAdapters": [
+            "vis-2"
+        ],
+        "mode": "daemon",
+        "type": "visualization",
+        "compact": true,
+        "connectionType": "local",
+        "dataSource": "push",
+        "adminUI": {
+            "config": "materialize"
+        },
+        "eraseOnUpload": true,
+        "dependencies": [
+            {
+                "js-controller": ">=6.0.11"
+            }
+        ],
+        "globalDependencies": [
+            {
+                "admin": ">=7.6.20"
+            }
+        ]
+    },
+    "native": {
+        "option1": true,
+        "option2": "42"
+    },
+    "objects": [],
+    "instanceObjects": []
+}
