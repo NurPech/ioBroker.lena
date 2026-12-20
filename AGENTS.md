@@ -16,6 +16,9 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `package.json` | npm metadata, dependencies and scripts |
 | `src/main.ts` | Adapter process. LUNA is a web extension, so the process only checks `native.webInstance` and stays running (do not terminate it, the integration test treats that as a crash) |
 | `src/lib/web-extension.ts` | The web extension (`common.webExtension`), loaded by the `web` adapter: `new LunaWebExtension(server, webSettings, adapter, instanceSettings, app)`. It uses the adapter object and the express app of the web instance and must stop everything in `unload()` |
+| `src/lib/guest-api.ts` | The guest side below `/luna`: serves the page, answers `login`, `view`, `set` and `stream`. Plain node code on top of the `Backend` interface (`backend.ts`), tested with a real HTTP server and a fake backend |
+| `src/lib/access.ts`, `shares.ts`, `secrets.ts`, `rate-limiter.ts`, `types.ts` | Pure logic without ioBroker: what a guest may do (share rules, guardrails at the state, state properties, strictest wins), tokens, hashing, rate limits |
+| `www/` | The guest page (plain JS and CSS, not built). The server sends a strict content security policy: no inline scripts or styles, put texts in with `textContent`, never as HTML |
 | `src/lib/adapter-config.d.ts` | Types of `this.config`, keep them in sync with `native` in `io-package.json` |
 | `src-admin/` | Admin UI (React 19, MUI, `@iobroker/gui-components`, Vite) with its own `package.json`. `npm run build:react` builds it into `admin/`. Never edit the build output in `admin/` (`admin/assets/`, `admin/index_m.html`) |
 | `test/` | Package tests and integration tests |
@@ -130,6 +133,14 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 - When the adapter answers messages (`common.messagebox`), answer with `this.sendTo(obj.from, obj.command, result, obj.callback)` and implement the [`help` message for AI agents](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterhelp.md).
 - If the adapter knows of problems that admin cannot see in the objects and states (a license that expires, a login that the service rejects, a device that needs a firmware update), declare `common.supportedMessages.health` and answer the message [`getHealth`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterhealth.md). admin shows the findings on its page "System health".
 - If the adapter refers to states of other adapters in its configuration or its files (scripts, views, scenes, flows), declare `common.supportedMessages.stateUsages` and answer the message [`getStateUsages`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterstateusages.md), so admin can show where a state is used and warn before it is deleted.
+
+### LUNA security rules
+
+- Shares live in the object `<namespace>.shares` (`native.shares`), not in the adapter `native`, so saving the settings can never overwrite them. The web extension reads it and follows `objectChange`, so a revoked share ends at once, also for open streams.
+- Everything that comes from `native.shares` or `common.custom` is untrusted: it goes through `normalizeShares()` and `parseGuardrails()`, which fail closed. A broken limit hides the state, a broken login code drops the share.
+- Guests never get state IDs, only opaque keys. Every write is checked on the server (`resolveAccess()` and `checkWrite()`), the page only shows what is allowed.
+- The secret of a link is stored only as a hash, PINs and login codes only as salted scrypt hashes. Never log tokens, PINs, codes or sessions.
+- An unknown, wrong, revoked and expired token must look the same to the guest.
 
 ### Admin UI
 

@@ -256,7 +256,7 @@
         updateCard(item);
     }
 
-    function controlFor(item) {
+    function controlFor(item, valueEl) {
         const box = el('div');
         if (!item.writable) {
             return box;
@@ -281,9 +281,8 @@
             range.value = item.value ?? item.min;
             const minus = el('button', '', '−');
             const plus = el('button', '', '+');
-            const shown = el('span', 'value', '');
             const sync = () => {
-                shown.textContent = item.unit ? `${range.value} ${item.unit}` : range.value;
+                valueEl.textContent = item.unit ? `${range.value} ${item.unit}` : range.value;
             };
             sync();
             range.addEventListener('input', sync);
@@ -299,7 +298,6 @@
             const stepper = el('div', 'stepper');
             stepper.append(minus, range, plus);
             box.append(stepper);
-            box.dataset.range = '1';
         } else if (item.type === 'number') {
             const input = el('input');
             input.type = 'number';
@@ -336,12 +334,10 @@
             head.append(el('span', `badge${item.value ? ' on' : ''}`, formatValue(item)));
             card.append(head);
         } else {
-            const writableRange = item.writable && item.type === 'number' && item.min !== undefined && item.max !== undefined && !item.states;
-            if (!writableRange) {
-                head.append(el('span', 'value', formatValue(item)));
-            }
+            const valueEl = el('span', 'value', formatValue(item));
+            head.append(valueEl);
             card.append(head);
-            const control = controlFor(item);
+            const control = controlFor(item, valueEl);
             if (control.childNodes.length) {
                 card.append(control);
             }

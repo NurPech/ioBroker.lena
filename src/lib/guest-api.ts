@@ -245,6 +245,17 @@ export class GuestApi {
     };
 
     private applySecurityHeaders(res: ServerResponse): void {
+        // web allows every origin for all of its paths. The guest API is for its own page only, so a page of another
+        // site must not be able to read the answers.
+        for (const header of [
+            'Access-Control-Allow-Origin',
+            'Access-Control-Allow-Methods',
+            'Access-Control-Allow-Headers',
+            'Access-Control-Allow-Credentials',
+            'Access-Control-Expose-Headers',
+        ]) {
+            res.removeHeader(header);
+        }
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('Referrer-Policy', 'no-referrer');
         res.setHeader('X-Content-Type-Options', 'nosniff');

@@ -164,6 +164,9 @@ describe('GuestApi', () => {
         api = new GuestApi({ backend, namespace: 'luna.0', language: 'en' });
         api.setShares([makeShare()]);
         server = createServer((req, res) => {
+            // what web does for all paths
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
             void api.handle(req, res, () => {
                 res.statusCode = 404;
                 res.end('next');
@@ -189,6 +192,14 @@ describe('GuestApi', () => {
             assert.equal(res.headers.get('x-frame-options'), 'DENY');
             assert.match(res.headers.get('content-security-policy') ?? '', /default-src 'none'/);
             assert.doesNotMatch(res.headers.get('content-security-policy') ?? '', /unsafe-inline/);
+        });
+
+        it('does not let other sites read the answers, whatever web allows', async () => {
+            for (const path of ['/luna/', '/luna/api/view', '/luna/api/nothing']) {
+                const res = await call('GET', path);
+                assert.equal(res.headers.get('access-control-allow-origin'), null, path);
+                assert.equal(res.headers.get('access-control-allow-credentials'), null, path);
+            }
         });
 
         it('serves the script and the style, and nothing else from the folder', async () => {

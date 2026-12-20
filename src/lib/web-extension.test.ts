@@ -56,6 +56,7 @@ describe('LunaWebExtension', () => {
         };
         const res = {
             setHeader: () => undefined,
+            removeHeader: () => undefined,
             writeHead: (code: number) => {
                 status = code;
             },
