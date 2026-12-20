@@ -83,6 +83,22 @@ tests.integration(path.join(__dirname, '..'), {
                     ['test.0.lamp'],
                 );
 
+                // A PIN that is set must be gone again after it was removed, not merged back from the stored item
+                const pinOf = async () =>
+                    (await ask('listShares', {})).shares.find(s => s.id === second.share.id).items[0].pin;
+                const withPin = await ask('updateShare', {
+                    id: second.share.id,
+                    items: [{ id: 'test.0.blinds', mode: 'write', pin: '1234' }],
+                });
+                assert.equal(withPin.ok, true, JSON.stringify(withPin));
+                assert.equal(await pinOf(), true);
+                const withoutPin = await ask('updateShare', {
+                    id: second.share.id,
+                    items: [{ id: 'test.0.blinds', mode: 'write', pin: null }],
+                });
+                assert.equal(withoutPin.ok, true, JSON.stringify(withoutPin));
+                assert.equal(await pinOf(), false);
+
                 // Delete the first of two shares: the other one must stay, and nothing must be doubled
                 assert.deepEqual(await ask('deleteShare', { id: first.share.id }), { ok: true });
                 assert.deepEqual(await names(), ['second']);
