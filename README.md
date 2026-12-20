@@ -10,125 +10,86 @@
 
 **Tests:** ![Test and Release](https://github.com/NurPech/ioBroker.lena/workflows/Test%20and%20Release/badge.svg)
 
-## lena adapter for ioBroker
+## LENA adapter for ioBroker
 
-LENA (Lightweight Ephemeral Named Access) is an ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.
+LENA (Lightweight Ephemeral Named Access) lets you give guests access to a few chosen states of your smart home through
+a link, without an account. Think of the holiday flat: the guests may switch the lights, set the heating between 18 and
+24 °C and open the front door with a PIN, for the length of their stay. After that the link stops working.
 
-## Developer manual
-This section is intended for the developer. It can be deleted later.
+LENA is a web extension: it runs inside a `web` instance and adds the guest page below `/lena` of that instance. It
+does not open a port of its own.
 
-### DISCLAIMER
+### What a guest gets
 
-Please make sure that you consider copyrights and trademarks when you use names or logos of a company and add a disclaimer to your README.
-You can check other adapters for examples or ask in the developer community. Using a name or logo of a company without permission may cause legal problems for you.
+- A small page that works on a phone, with only the states of the share. Every state gets the control that fits it:
+  a switch, a slider (when the share sets a lowest and a highest value), a number field or a list of choices.
+- Live values: changes in ioBroker show up on the page at once.
+- Nothing else. A guest never sees state IDs, other states, other adapters or the admin.
 
-### Getting started
+### What you control
 
-You are almost done, only a few steps left:
-1. Create a new repository on GitHub with the name `ioBroker.lena`
-1. Initialize the current folder as a new git repository:  
-    ```bash
-    git init -b main
-    git add .
-    git commit -m "Initial commit"
-    ```
-1. Link your local repository with the one on GitHub:  
-    ```bash
-    git remote add origin https://github.com/NurPech/ioBroker.lena
-    ```
+- **Shares.** A share is a list of states with rules, an expiry time and a link. Per state you choose *read* or *write*,
+  and for numbers a lowest and a highest value.
+- **Expiry and revoking.** Every share has an end. You can switch a share off at any time, or give it a new link, and
+  the old link stops working at once, also for pages that are open right now.
+- **Action PIN.** A state can need a PIN for every change, for example a door lock.
+- **Personal login codes.** A share can ask for a code before it shows anything. Every person gets their own code, so
+  you can tell them apart and remove one without touching the others.
+- **Guardrails at the state.** In the object settings of any state you can mark it as *never share*, *needs a PIN*, or
+  limit the values. These limits win over every share, so one wrong click in a share cannot open the alarm panel.
 
-1. Push all files to the GitHub repo:  
-    ```bash
-    git push origin main
-    ```
-1. Add a new secret under https://github.com/NurPech/ioBroker.lena/settings/secrets. It must be named `AUTO_MERGE_TOKEN` and contain a personal access token with push access to the repository, e.g. yours. You can create a new token under https://github.com/settings/tokens.
+## Installation
 
-1. Head over to [src/main.ts](src/main.ts) and start programming!
+Install the adapter through the ioBroker Admin or with `iob add lena`. You need a running `web` adapter.
 
-### Best Practices
-We've collected some [best practices](https://github.com/ioBroker/ioBroker.repositories#development-and-coding-best-practices) regarding ioBroker development and coding in general. If you're new to ioBroker or Node.js, you should
-check them out. If you're already experienced, you should also take a look at them - you might learn something new :)
+## Configuration
 
-### State Roles
-When creating state objects, it is important to use the correct role for the state. The role defines how the state should be interpreted by visualizations and other adapters. For a list of available roles and their meanings, please refer to the [state roles documentation](https://www.iobroker.net/#en/documentation/dev/stateroles.md).
+Open the settings of the LENA instance.
 
-**Important:** Do not invent your own custom role names. If you need a role that is not part of the official list, please contact the ioBroker developer community for guidance and discussion about adding new roles.
+| Setting | Meaning |
+| --- | --- |
+| Web instance | The `web` instance that serves LENA, e.g. `web.0`. `*` means all web instances. |
+| Public address | The address your guests use to reach the web instance, e.g. `https://home.example.org`. It is used for links and QR codes. Empty: the address is worked out from the web instance. |
 
-### Scripts in `package.json`
-Several npm scripts are predefined for your convenience. You can run them using `npm run <scriptname>`
-| Script name | Description |
-|-------------|-------------|
-| `build` | Compile the TypeScript sources and the React admin UI. |
-| `watch` | Compile the TypeScript sources and watch for changes. |
-| `build:ts` | Compile the TypeScript sources. |
-| `watch:ts` | Compile the TypeScript sources and watch for changes. |
-| `build:react` | Compile the React admin UI in `src-admin` into `admin`. |
-| `watch:react` | Compile the React admin UI on every change directly into `admin`. |
-| `lint:react` | Runs `ESLint` for the React admin UI. |
-| `test:unit` | Executes the tests you defined in `*.test.ts` files. |
-| `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
-| `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
-| `test` | Performs a minimal test run on package files and your tests. |
-| `check` | Performs a type-check on your code (without compiling anything). |
-| `lint` | Runs `ESLint` to check your code for formatting errors and potential bugs. |
-| `translate` | Translates texts in your adapter to all required languages, see [`@iobroker/adapter-dev`](https://github.com/ioBroker/adapter-dev#manage-translations) for more details. |
-| `release` | Creates a new release, see [`@alcalzone/release-script`](https://github.com/AlCalzone/release-script#usage) for more details. |
+The links must be reachable from outside, so put the web instance behind HTTPS (reverse proxy, VPN or a tunnel). The admin
+warns when the link is plain `http`.
 
-### Configuring the compilation
-The adapter template uses [esbuild](https://esbuild.github.io/) to compile TypeScript code. You can configure many compilation settings 
-either in `tsconfig.json` or by changing options for the build tasks. These options are described in detail in the
-[`@iobroker/adapter-dev` documentation](https://github.com/ioBroker/adapter-dev#compile-adapter-files).
+## Creating a share
 
-### Developing the admin UI
-The admin UI is a React project in [`src-admin`](src-admin), written in TypeScript. It uses
-[`@iobroker/gui-components`](https://github.com/ioBroker/gui-components) with MUI and is bundled with [Vite](https://vite.dev/).
-`npm run build:react` installs the dependencies in `src-admin` (if needed), builds the admin UI and copies it to `admin`
-(`index_m.html` and `assets`). The built files are published on npm, but not committed to git.
+1. Open the tab **Shares** in the settings of the LENA instance and create a share.
+2. Give it a name and an expiry, pick the states, and set read or write, value limits and PINs.
+3. Optionally add personal login codes.
+4. Save. The link and a QR code are shown **once**. LENA only stores a hash of the secret, so it cannot show the link
+   again. If you lose it, create a new link for the share.
 
-While developing, you can either
-* run `npm run watch:react`, which builds the admin UI on every change directly into `admin` (the dev-server does this automatically), or
-* run `npm run start` in `src-admin` and open http://localhost:3000/index_m.html. This development server uses the admin
-  of a local ioBroker installation on port 8081 and the first instance of the adapter.
+The link looks like `<address of the web instance>/lena/#<token>`. The token is behind the `#`, so browsers do not send it
+to the server in the address.
 
-The settings of the adapter are defined in `src-admin/src/components/Settings.tsx`, their texts are translated in `src-admin/src/i18n`.
+## Guardrails of a state
 
-### Writing tests
-When done right, testing code is invaluable, because it gives you the 
-confidence to change your code while knowing exactly if and when 
-something breaks. A good read on the topic of test-driven development 
-is https://hackernoon.com/introduction-to-test-driven-development-tdd-61a13bc92d92. 
-Although writing tests before the code might seem strange at first, but it has very 
-clear upsides.
+Open the object list in admin, click the settings (wrench) of a state and select the LENA tab:
 
-The template provides you with basic tests for the adapter startup and package files.
-It is recommended that you add your own tests into the mix.
+- **Never share this state**: guests can never see or change it.
+- **Every change needs an action PIN**: a share without a PIN for this state does not show it.
+- **Lowest / highest value a guest may set** (numbers): no share can go beyond these values.
 
-### Publishing the adapter
-Using GitHub Actions, you can enable automatic releases on npm whenever you push a new git tag that matches the form 
-`v<major>.<minor>.<patch>`. We **strongly recommend** that you do. The necessary steps are described in `.github/workflows/test-and-release.yml`.
+## Security
 
-Since you installed the release script, you can create a new
-release simply by calling:
-```bash
-npm run release
-```
-Additional command line options for the release script are explained in the
-[release-script documentation](https://github.com/AlCalzone/release-script#command-line).
+- The secret of a link is stored only as a hash. PINs and login codes are stored only as salted `scrypt` hashes. Nothing
+  of this is ever logged.
+- An unknown, wrong, revoked and expired link all look the same to the guest.
+- The guest page only gets opaque keys, never state IDs. Every write is checked again on the server against the share
+  and the guardrails of the state. What the page hides is only a convenience.
+- Wrong links, PINs and codes are rate limited. Requests have a size limit, the number of open live connections is
+  limited, and the server sends a strict content security policy, `no-store` and `no-referrer`.
+- Shares are kept in the object `lena.<n>.shares`, not in the adapter settings, so saving the settings cannot overwrite
+  them.
 
-To get your adapter released in ioBroker, please refer to the documentation 
-of [ioBroker.repositories](https://github.com/ioBroker/ioBroker.repositories#requirements-for-adapter-to-get-added-to-the-latest-repository).
+## Control by messages (for scripts and AI agents)
 
-### Test the adapter manually with dev-server
-Since you set up `dev-server`, you can use it to run, test and debug your adapter.
-
-You may start `dev-server` by calling from your dev directory:
-```bash
-dev-server watch
-```
-
-The ioBroker.admin interface will then be available at http://localhost:8081/
-
-Please refer to the [`dev-server` documentation](https://github.com/ioBroker/dev-server#command-line) for more details.
+The shares can be managed with `sendTo("lena.0", command, message)`: `listShares`, `createShare`, `updateShare`,
+`rotateSecret`, `deleteShare` and `getStateUsages`. The command `help` describes the details and is meant for AI agents.
+The link of a new share is only in the answer of `createShare` and `rotateSecret`.
 
 ## Changelog
 <!--
@@ -139,6 +100,8 @@ Please refer to the [`dev-server` documentation](https://github.com/ioBroker/dev
 ### **WORK IN PROGRESS**
 * (m1kad0) initial release
 * (m1kad0) admin: manage shares (create, change, switch off, new link, delete), link and QR code shown once, `publicUrl` setting
+
+Older changelog entries are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
 ## License
 MIT License
