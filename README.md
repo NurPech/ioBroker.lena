@@ -98,7 +98,7 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 -->
 
 ### **WORK IN PROGRESS**
-* (m1kad0) ci: publish releases to npm automatically when a version tag is pushed
+* (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap
 
 ### 0.0.1 (2026-12-20)
 * (m1kad0) initial release

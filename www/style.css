@@ -118,6 +118,10 @@ button.primary {
     color: var(--accent-text);
 }
 
+button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
 button:disabled {
     opacity: 0.5;
     cursor: default;
@@ -135,10 +139,63 @@ select {
     width: 100%;
 }
 
+/* The slider is drawn here: the native one has a pale track and a thumb that is hard to see in the dark scheme.
+   --fill (set by app.js) is the part of the track up to the thumb. */
 input[type='range'] {
+    --fill: 0%;
+    -webkit-appearance: none;
+    appearance: none;
     width: 100%;
-    accent-color: var(--accent);
-    height: 32px;
+    height: 40px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--field) var(--fill));
+}
+
+input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    margin-top: -10px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+input[type='range']::-moz-range-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--field);
+}
+
+input[type='range']::-moz-range-progress {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--accent);
+}
+
+input[type='range']::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+input[type='range']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .switch {
