@@ -57,5 +57,7 @@
     "expired": "expired",
     "revoked": "revoked",
     "publicUrl": "Public address",
-    "publicUrlHelp": "Address guests use to reach the web instance, e.g. https://home.example.org. Used for the links and QR codes. Empty: worked out from the web instance."
+    "publicUrlHelp": "Address guests use to reach the web instance, e.g. https://home.example.org. Used for the links and QR codes. Empty: worked out from the web instance.",
+    "This state does not exist": "This state does not exist",
+    "Guests can only see this state, it cannot be changed": "Guests can only see this state, it cannot be changed"
 }
