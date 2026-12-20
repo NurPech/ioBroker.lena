@@ -78,6 +78,10 @@ interface StateMeta {
     unit: string;
     /** Name of the state in the language of the admin, empty if none */
     name: string;
+    /** The state has a list of allowed values (`common.states`), the guest picks from it */
+    list: boolean;
+    /** A guest can change the state at all. Same rule as the server: see `resolveAccess()` */
+    writable: boolean;
 }
 
 /**
@@ -87,17 +91,22 @@ interface StateMeta {
  * @param lang Language of the admin
  */
 function toMeta(obj: ioBroker.StateObject, lang: ioBroker.Languages): StateMeta {
-    const name = obj.common.name;
+    const { name, type, states } = obj.common;
+    const list = !!states && typeof states === 'object' && !Array.isArray(states) && Object.keys(states).length > 0;
     return {
-        type: obj.common.type,
+        type,
         unit: obj.common.unit ?? '',
         name: typeof name === 'string' ? name : (name?.[lang] ?? name?.en ?? ''),
+        list,
+        // free text is never written by a guest, only values from a list
+        writable:
+            obj.common.write !== false && (type === 'boolean' || type === 'number' || (type === 'string' && list)),
     };
 }
 
 /**
- * Limits only make sense for numbers. A state that is not known (not loaded yet, or it does not exist) keeps what
- * the share has, so nothing is dropped silently.
+ * Limits only make sense for numbers: the server ignores them for any other type. A state that is not known (not
+ * loaded yet, or it does not exist) keeps what the share has, so nothing is dropped silently.
  *
  * @param meta What is known about the state, `undefined` if it is not loaded yet, `null` if it does not exist
  */
@@ -174,7 +183,7 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                 ...(share ? { id: share.id } : {}),
                 name: name.trim(),
                 expiresAt,
-                // limits of a state that is not a number would be rejected, and they have no meaning
+                // limits of a state that is not a number have no meaning, do not store them
                 items: itemsToMessage(items.map(i => (allowsLimits(metas[i.id]) ? i : { ...i, min: '', max: '' }))),
                 codes: codesToMessage(codes),
             };
@@ -243,8 +252,11 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                 ) : null}
                 {items.map((item, index) => {
                     const meta = metas[item.id];
-                    // a number shows its limits; others only while they still have a value that can be cleared
-                    const limits = meta ? meta.type === 'number' : item.min !== '' || item.max !== '';
+                    // A number shows its limits. With a list of values the guest picks from the list, so the limits
+                    // only show while they have a value that can be cleared. Same for a state that is not known.
+                    const hasLimits = item.min !== '' || item.max !== '';
+                    const limits = meta ? meta.type === 'number' && (!meta.list || hasLimits) : hasLimits;
+                    const readOnly = !!meta && !meta.writable;
                     const unit = meta?.unit ? ` (${meta.unit})` : '';
                     return (
                         <Box
@@ -270,8 +282,18 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                                     <Typography
                                         variant="caption"
                                         color={meta === null ? 'error' : 'text.secondary'}
+                                        sx={{ display: 'block' }}
                                     >
                                         {meta === null ? I18n.t('This state does not exist') : meta.name}
+                                    </Typography>
+                                ) : null}
+                                {readOnly && item.mode === 'write' ? (
+                                    <Typography
+                                        variant="caption"
+                                        color="warning.main"
+                                        sx={{ display: 'block' }}
+                                    >
+                                        {I18n.t('Guests can only see this state, it cannot be changed')}
                                     </Typography>
                                 ) : null}
                             </Box>
@@ -282,7 +304,12 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                                 sx={{ width: 120 }}
                             >
                                 <MenuItem value="read">{I18n.t('Read only')}</MenuItem>
-                                <MenuItem value="write">{I18n.t('Control')}</MenuItem>
+                                <MenuItem
+                                    value="write"
+                                    disabled={readOnly && item.mode !== 'write'}
+                                >
+                                    {I18n.t('Control')}
+                                </MenuItem>
                             </Select>
                             {limits ? (
                                 <>

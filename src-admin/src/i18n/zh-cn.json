@@ -18,6 +18,7 @@
     "Delete \"%s\" for good?": "永久删除“%s”？",
     "Edit": "编辑",
     "For example the name of the guest": "例如访客的名字",
+    "Guests can only see this state, it cannot be changed": "客人只能看到此状态，无法更改",
     "Link of \"%s\"": "“%s”的链接",
     "Login codes": "登录码",
     "Max": "最大",

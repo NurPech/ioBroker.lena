@@ -18,6 +18,7 @@
     "Delete \"%s\" for good?": "Удалить \"%s\" навсегда?",
     "Edit": "Изменить",
     "For example the name of the guest": "Например, имя гостя",
+    "Guests can only see this state, it cannot be changed": "Гости могут только видеть это состояние, его нельзя изменить.",
     "Link of \"%s\"": "Ссылка \"%s\"",
     "Login codes": "Коды входа",
     "Max": "Макс",

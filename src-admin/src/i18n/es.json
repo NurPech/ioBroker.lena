@@ -18,6 +18,7 @@
     "Delete \"%s\" for good?": "¿Eliminar \"%s\" definitivamente?",
     "Edit": "Editar",
     "For example the name of the guest": "Por ejemplo, el nombre del invitado",
+    "Guests can only see this state, it cannot be changed": "Los invitados solo pueden ver este estado, no se puede cambiar.",
     "Link of \"%s\"": "Enlace de \"%s\"",
     "Login codes": "Códigos de acceso",
     "Max": "Máx",
