@@ -94,7 +94,8 @@
         ]
     },
     "native": {
-        "webInstance": "*"
+        "webInstance": "*",
+        "publicUrl": ""
     },
     "objects": [],
     "instanceObjects": [

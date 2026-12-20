@@ -144,7 +144,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 
 ### Admin UI
 
-- The React UI lives in `src-admin/src/`: `App` and `components/Settings` for the settings page. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
+- The React UI lives in `src-admin/src/`: `App` and `components/Settings` (tabs "Shares" and "Settings"). `components/Shares` lists the shares and talks to the adapter with `socket.sendTo()` (`listShares`, `createShare`, `updateShare`, `rotateSecret`, `deleteShare`), not through the settings that "Save" stores. `ShareDialog` creates and changes a share (`DialogSelectID` for the states), `LinkDialog` shows the link once with a QR code (`qrcode.react`). The link is `<address of the web instance>/luna/#<token>`; the address comes from `native.publicUrl` or from the web instance object, and the UI warns when it is http. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
 - Texts: `I18n.t("English text")` with the translations in `src-admin/src/i18n/<lang>.json`. Add new texts to `en.json`, then run `npm run translate`.
 - Build with `npm run build:react`, develop with `npm run watch:react`. Install packages for the UI in `src-admin/`, not in the root.
 

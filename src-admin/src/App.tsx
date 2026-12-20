@@ -1,6 +1,6 @@
 import type React from 'react';
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
-import { GenericApp, Loader, type GenericAppProps, type GenericAppSettings } from '@iobroker/gui-components';
+import { GenericApp, I18n, Loader, type GenericAppProps, type GenericAppSettings } from '@iobroker/gui-components';
 
 import Settings from './components/Settings';
 import en from './i18n/en.json';
@@ -55,6 +55,14 @@ export default class App extends GenericApp {
                         <Settings
                             native={this.state.native}
                             onChange={(attr, value) => this.updateNativeValue(attr, value)}
+                            instance={`${this.adapterName}.${this.instance}`}
+                            ui={{
+                                socket: this.socket,
+                                theme: this.state.theme,
+                                themeName: this.state.themeName,
+                                themeType: this.state.themeType,
+                                lang: I18n.getLanguage(),
+                            }}
                         />
                         {/* renders the error, toast and alert dialogs and the save/close buttons */}
                         {this.renderHelperDialogs()}
