@@ -1,0 +1,251 @@
+:root {
+    --bg: #f3f4f7;
+    --card: #ffffff;
+    --text: #1b1d22;
+    --muted: #6b7280;
+    --accent: #5b6cf0;
+    --accent-text: #ffffff;
+    --border: #e1e4ea;
+    --danger: #c0392b;
+    --radius: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #101216;
+        --card: #1a1d23;
+        --text: #eceef2;
+        --muted: #9aa1ad;
+        --accent: #7b88ff;
+        --accent-text: #101216;
+        --border: #2a2e37;
+        --danger: #ff7a6b;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+}
+
+header h1 {
+    margin: 8px 0 2px;
+    font-size: 1.5rem;
+}
+
+header p {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    display: grid;
+    gap: 12px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.value {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.15rem;
+    white-space: nowrap;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.pin {
+    margin-left: 6px;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+input[type='text'],
+input[type='password'],
+input[type='number'],
+select {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    width: 100%;
+}
+
+input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 32px;
+}
+
+.switch {
+    width: 60px;
+    height: 34px;
+    border-radius: 17px;
+    padding: 0;
+    position: relative;
+    background: var(--border);
+    border: none;
+    transition: background 0.15s;
+}
+
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.15s;
+}
+
+.switch[aria-checked='true'] {
+    background: var(--accent);
+}
+
+.switch[aria-checked='true']::after {
+    transform: translateX(26px);
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.badge.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+
+.stepper {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.message {
+    text-align: center;
+    margin-top: 20vh;
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+}
+
+.message .error {
+    color: var(--danger);
+    min-height: 1.4em;
+}
+
+.login {
+    display: grid;
+    gap: 12px;
+    width: min(320px, 100%);
+}
+
+dialog {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--text);
+    width: min(340px, calc(100vw - 32px));
+    padding: 20px;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+dialog .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+#toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+#toast.show {
+    opacity: 1;
+    transform: translateX(-50%);
+}

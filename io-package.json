@@ -86,9 +86,31 @@
         ]
     },
     "native": {
-        "webInstance": "*",
-        "shares": []
+        "webInstance": "*"
     },
     "objects": [],
-    "instanceObjects": []
+    "instanceObjects": [
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": "Information"
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.extension",
+            "type": "state",
+            "common": {
+                "name": "If the instance runs as a part of a web instance",
+                "type": "boolean",
+                "role": "indicator",
+                "read": true,
+                "write": false,
+                "expert": true,
+                "def": false
+            },
+            "native": {}
+        }
+    ]
 }

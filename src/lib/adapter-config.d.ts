@@ -6,8 +6,6 @@ declare global {
         interface AdapterConfig {
             /** Web instance that loads the extension, e.g. "web.0", or "*" for all web instances */
             webInstance: string;
-            /** The shares, as the admin saved them. Not trusted, always run through `normalizeShares()` */
-            shares: unknown;
         }
     }
 }

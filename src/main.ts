@@ -23,14 +23,24 @@ class Luna extends utils.Adapter {
     /**
      * Is called when databases are connected and adapter received configuration.
      */
-    private onReady(): void {
+    private async onReady(): Promise<void> {
+        // The shares live in an object of their own, not in `native`: saving the settings in the admin must never
+        // overwrite them. The web extension reads and follows this object.
+        await this.setObjectNotExistsAsync('shares', {
+            type: 'meta',
+            common: { name: 'Shares', type: 'meta.user' },
+            native: { shares: [] },
+        });
+
         if (!this.config.webInstance) {
+            await this.setState('info.extension', false, true);
             this.log.error(
                 'No web instance configured. Select the web instance that should serve LUNA in the settings.',
             );
             return;
         }
 
+        await this.setState('info.extension', true, true);
         this.log.info(`LUNA is served by the web instance ${this.config.webInstance}`);
     }
 

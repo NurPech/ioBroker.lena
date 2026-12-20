@@ -20,6 +20,7 @@ export default [
             '**/adapter-config.d.ts',
             'src-admin/',
             'admin/assets/',
+            'www/',
         ],
     },
     {

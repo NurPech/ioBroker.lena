@@ -1,7 +1,10 @@
-import type { Server as HttpServer } from 'node:http';
+import type { Server as HttpServer, ServerResponse } from 'node:http';
 import type { Server as HttpsServer } from 'node:https';
 import type { Http2SecureServer } from 'node:http2';
 import type { Express } from 'express';
+import { createAdapterBackend, type Backend } from './backend';
+import { GuestApi, PREFIX, type HttpRequest, type Next } from './guest-api';
+import { normalizeShares } from './shares';
 
 /** Settings of the web instance that loads the extension */
 export interface WebSettings {
@@ -9,46 +12,132 @@ export interface WebSettings {
     secure: boolean;
     /** Port of the web instance */
     port: number | string;
+    /** Language of the web instance */
+    language?: string;
 }
 
-/** The part of the adapter object of the web instance that the extension uses */
-export interface WebAdapter {
-    /** Logger of the web instance */
-    log: ioBroker.Logger;
+/** A path that web hands to the extension without its own login */
+export interface PublicRoute {
+    /** The path, it matches itself and everything below it */
+    path: string;
+    /** Answers the request */
+    handler: (req: HttpRequest, res: ServerResponse, next: Next) => unknown;
 }
 
 /**
  * LUNA web extension. It is loaded by the `web` adapter (io-package.json: `common.webExtension`), not by the adapter
  * process of LUNA itself, and uses the adapter object, the server and the express app of the web instance.
+ *
+ * The shares are kept in the object `<namespace>.shares` (`native.shares`), which the adapter process of LUNA
+ * maintains. The extension reads it at the start and follows its changes, so a revoked share stops working at once.
  */
 export default class LunaWebExtension {
     /** web reloads the extension in place when its settings change, see `unload()` */
     public readonly supportsHotReload = true;
 
-    private readonly adapter: WebAdapter;
+    private readonly backend: Backend;
+    private readonly api: GuestApi;
+    private readonly sharesId: string;
+    private readonly ready: Promise<void>;
+    private unloaded = false;
 
     /**
      * @param _server HTTP server of the web instance
-     * @param _webSettings Settings of the web instance
+     * @param webSettings Settings of the web instance
      * @param adapter The adapter object of the web instance
      * @param instanceSettings Instance object of LUNA with `common` and `native`
-     * @param _app Express app of the web instance, the routes of LUNA are added to it
+     * @param app Express app of the web instance, the routes of LUNA are added to it
      */
     public constructor(
         _server: HttpServer | HttpsServer | Http2SecureServer,
-        _webSettings: WebSettings,
-        adapter: WebAdapter,
+        webSettings: WebSettings,
+        adapter: ioBroker.Adapter,
         instanceSettings: Pick<ioBroker.InstanceObject, '_id'> | null,
-        _app: Express,
+        app: Express,
     ) {
-        this.adapter = adapter;
-        const instance = instanceSettings ? instanceSettings._id.substring('system.adapter.'.length) : 'luna';
-        this.adapter.log.info(`LUNA web extension (${instance}) loaded`);
+        const namespace = instanceSettings ? instanceSettings._id.substring('system.adapter.'.length) : 'luna.0';
+        this.sharesId = `${namespace}.shares`;
+        this.backend = this.createBackend(adapter);
+        this.api = new GuestApi({ backend: this.backend, namespace, language: webSettings.language });
+
+        // Without the public path, web lets only logged in users through when its authentication is on.
+        // The route on the app is for a web that is too old to know public paths.
+        app.use(PREFIX, (req, res, next) => {
+            void this.api.handle(req, res, next);
+        });
+
+        this.ready = this.loadShares().catch(err => {
+            this.backend.log.error(`LUNA cannot read the shares: ${err instanceof Error ? err.message : String(err)}`);
+        });
+        this.backend.log.info(`LUNA web extension (${namespace}) loaded, the guest page is below ${PREFIX}/`);
     }
 
-    /** Stops everything the extension started. web waits at most 5 seconds for it. */
+    /**
+     * Creates the access to ioBroker. The tests replace it.
+     *
+     * @param adapter The adapter object of the web instance
+     */
+    protected createBackend(adapter: ioBroker.Adapter): Backend {
+        return createAdapterBackend(adapter);
+    }
+
+    /** Paths that web hands to LUNA without its own login: the guests have no account */
+    public publicRoutes(): PublicRoute[] {
+        return [{ path: PREFIX, handler: this.api.handle }];
+    }
+
+    /**
+     * web waits until the shares are loaded, so no guest meets an extension that does not know its shares yet
+     *
+     * @param onReady Called when the extension is ready
+     */
+    public waitForReady(onReady: () => void): void {
+        void this.ready.then(onReady);
+    }
+
+    /**
+     * A state has changed
+     *
+     * @param id ID of the state
+     * @param state The new state
+     */
+    public stateChange(id: string, state: ioBroker.State | null | undefined): void {
+        if (!this.unloaded) {
+            this.api.onStateChange(id, state);
+        }
+    }
+
+    /**
+     * An object has changed
+     *
+     * @param id ID of the object
+     * @param obj The new object, `null` when it was deleted
+     */
+    public objectChange(id: string, obj: ioBroker.Object | null | undefined): void {
+        if (id === this.sharesId && !this.unloaded) {
+            this.applyShares(obj?.native?.shares);
+        }
+    }
+
+    /** Ends all streams of guests. web waits at most 5 seconds for it. */
     public unload(): Promise<void> {
-        this.adapter.log.debug('LUNA web extension unloaded');
+        this.unloaded = true;
+        this.api.unload();
+        this.backend.log.debug('LUNA web extension unloaded');
         return Promise.resolve();
+    }
+
+    private async loadShares(): Promise<void> {
+        await this.backend.subscribeObject(this.sharesId);
+        const obj = await this.backend.getObject(this.sharesId);
+        this.applyShares(obj?.native.shares);
+    }
+
+    private applyShares(raw: unknown): void {
+        const { shares, errors } = normalizeShares(raw);
+        for (const error of errors) {
+            this.backend.log.warn(`LUNA ignores a share: ${error}`);
+        }
+        this.api.setShares(shares);
     }
 }
