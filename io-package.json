@@ -64,27 +64,22 @@
         "loglevel": "info",
         "tier": 3,
         "nogit": true,
-        "visWidgets": {
-            "LunaWidgets": {
-                "i18n": "component",
-                "name": "LunaWidgets",
-                "url": "luna/customWidgets.js",
-                "bundlerType": "module",
-                "components": [
-                    "LunaWidget"
-                ]
-            }
-        },
-        "restartAdapters": [
-            "vis-2"
-        ],
         "mode": "daemon",
+        "messagebox": true,
+        "supportedMessages": {
+            "help": true,
+            "custom": true,
+            "stateUsages": true
+        },
+        "webExtension": "build/lib/web-extension.js",
         "type": "visualization",
         "compact": true,
         "connectionType": "local",
         "dataSource": "push",
+        "supportCustoms": true,
         "adminUI": {
-            "config": "materialize"
+            "config": "materialize",
+            "custom": "json"
         },
         "eraseOnUpload": true,
         "dependencies": [
@@ -99,9 +94,32 @@
         ]
     },
     "native": {
-        "option1": true,
-        "option2": "42"
+        "webInstance": "*",
+        "publicUrl": ""
     },
     "objects": [],
-    "instanceObjects": []
+    "instanceObjects": [
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": "Information"
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.extension",
+            "type": "state",
+            "common": {
+                "name": "If the instance runs as a part of a web instance",
+                "type": "boolean",
+                "role": "indicator",
+                "read": true,
+                "write": false,
+                "expert": true,
+                "def": false
+            },
+            "native": {}
+        }
+    ]
 }

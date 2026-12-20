@@ -1,0 +1,4 @@
+# Always use LF in the repository and in the working copy
+* text=auto eol=lf
+
+*.png binary

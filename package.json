@@ -36,6 +36,7 @@
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.6",
     "@tsconfig/node22": "^22.0.8",
+    "@types/express": "^5.0.6",
     "@types/iobroker": "npm:@iobroker/types@^8.0.2",
     "@types/node": "^22.20.8",
     "rimraf": "^6.1.5",
@@ -50,14 +51,13 @@
     "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
     "admin/assets/",
     "build/",
-    "widgets/",
     "www/",
     "io-package.json",
     "LICENSE"
   ],
   "scripts": {
     "prebuild": "rimraf build",
-    "build": "build-adapter ts && npm run build:react && npm run build:widgets",
+    "build": "build-adapter ts && npm run build:react",
     "watch": "build-adapter ts --watch",
     "prebuild:ts": "rimraf build",
     "build:ts": "build-adapter ts",
@@ -71,8 +71,6 @@
     "build:react": "tsx tasks.ts --react",
     "watch:react": "npm --prefix src-admin run watch",
     "lint:react": "npm --prefix src-admin run lint",
-    "build:widgets": "tsx tasks.ts --widgets",
-    "lint:widgets": "npm --prefix src-widgets run lint",
     "translate": "translate-adapter",
     "release": "release-script",
     "dev-server": "dev-server"

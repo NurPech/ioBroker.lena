@@ -1,37 +1,65 @@
+import { useState } from 'react';
 import type React from 'react';
-import { Box, Checkbox, FormControlLabel, TextField } from '@mui/material';
+import { Box, Tab, Tabs, TextField } from '@mui/material';
 import { I18n } from '@iobroker/gui-components';
+
+import Shares from './Shares';
+import type { UiContext } from './ShareDialog';
 
 interface SettingsProps {
     /** The configuration of the adapter instance (native part of the instance object) */
     native: Record<string, any>;
     /** Changes one value of the configuration */
     onChange: (attr: string, value: any) => void;
+    /** Connection and theme for the shares */
+    ui: UiContext;
+    /** This instance, e.g. `luna.0` */
+    instance: string;
 }
 
 /**
- * The settings of the adapter. Add your own settings here.
+ * The settings of the adapter.
  * The labels are translated in i18n/*.json.
  */
 export default function Settings(props: SettingsProps): React.JSX.Element {
+    const [tab, setTab] = useState(0);
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, p: 2 }}>
-            <FormControlLabel
-                control={
-                    <Checkbox
-                        checked={!!props.native.option1}
-                        onChange={e => props.onChange('option1', e.target.checked)}
+        <Box>
+            <Tabs
+                value={tab}
+                onChange={(_e, value: number) => setTab(value)}
+            >
+                <Tab label={I18n.t('Shares')} />
+                <Tab label={I18n.t('Settings')} />
+            </Tabs>
+            {tab === 0 ? (
+                <Shares
+                    ui={props.ui}
+                    instance={props.instance}
+                    webInstance={props.native.webInstance ?? ''}
+                    publicUrl={props.native.publicUrl ?? ''}
+                />
+            ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, p: 2 }}>
+                    <TextField
+                        variant="standard"
+                        label={I18n.t('webInstance')}
+                        helperText={I18n.t('webInstanceHelp')}
+                        type="text"
+                        value={props.native.webInstance ?? ''}
+                        onChange={e => props.onChange('webInstance', e.target.value)}
                     />
-                }
-                label={I18n.t('option1')}
-            />
-            <TextField
-                variant="standard"
-                label={I18n.t('option2')}
-                type="text"
-                value={props.native.option2 ?? ''}
-                onChange={e => props.onChange('option2', e.target.value)}
-            />
+                    <TextField
+                        variant="standard"
+                        label={I18n.t('publicUrl')}
+                        helperText={I18n.t('publicUrlHelp')}
+                        type="text"
+                        fullWidth
+                        value={props.native.publicUrl ?? ''}
+                        onChange={e => props.onChange('publicUrl', e.target.value)}
+                    />
+                </Box>
+            )}
         </Box>
     );
 }

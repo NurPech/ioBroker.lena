@@ -1,0 +1,10 @@
+{
+    "Never share this state": "Deze status nooit delen",
+    "Guests can never see or change this state, whatever a share says.": "Gasten kunnen deze status nooit zien of wijzigen, wat een deellink ook zegt.",
+    "Every change needs an action PIN": "Elke wijziging heeft een actiepincode nodig",
+    "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.": "Een deellink moet voor deze status een pincode instellen, anders wordt de status niet getoond. Gebruik dit voor sloten en dergelijke.",
+    "Lowest value a guest may set": "Laagste waarde die een gast mag instellen",
+    "No share can go below this value.": "Geen deellink kan onder deze waarde komen.",
+    "Highest value a guest may set": "Hoogste waarde die een gast mag instellen",
+    "No share can go above this value.": "Geen deellink kan boven deze waarde komen."
+}

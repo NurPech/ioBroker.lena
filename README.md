@@ -58,15 +58,13 @@ When creating state objects, it is important to use the correct role for the sta
 Several npm scripts are predefined for your convenience. You can run them using `npm run <scriptname>`
 | Script name | Description |
 |-------------|-------------|
-| `build` | Compile the TypeScript sources and the React admin UI and the vis-2 widgets. |
+| `build` | Compile the TypeScript sources and the React admin UI. |
 | `watch` | Compile the TypeScript sources and watch for changes. |
 | `build:ts` | Compile the TypeScript sources. |
 | `watch:ts` | Compile the TypeScript sources and watch for changes. |
 | `build:react` | Compile the React admin UI in `src-admin` into `admin`. |
 | `watch:react` | Compile the React admin UI on every change directly into `admin`. |
 | `lint:react` | Runs `ESLint` for the React admin UI. |
-| `build:widgets` | Compile the vis-2 widgets in `src-widgets` into `widgets`. |
-| `lint:widgets` | Runs `ESLint` for the vis-2 widgets. |
 | `test:unit` | Executes the tests you defined in `*.test.ts` files. |
 | `test:package` | Ensures your `package.json` and `io-package.json` are valid. |
 | `test:integration` | Tests the adapter startup with an actual instance of ioBroker. |
@@ -93,16 +91,6 @@ While developing, you can either
   of a local ioBroker installation on port 8081 and the first instance of the adapter.
 
 The settings of the adapter are defined in `src-admin/src/components/Settings.tsx`, their texts are translated in `src-admin/src/i18n`.
-
-### Developing the vis-2 widgets
-The widgets are React components in [`src-widgets/src`](src-widgets/src), written in TypeScript. They are bundled with
-[Vite](https://vite.dev/) and module federation, so vis-2 can load them at runtime.
-`npm run build:widgets` installs the dependencies in `src-widgets` (if needed), builds the widgets and copies them to
-`widgets/luna`. The folder `widgets` is published on npm, but not committed to git.
-
-To add a widget, create a new component in `src-widgets/src`, add it to `exposes` in `src-widgets/vite.config.ts` and to
-`components` of `common.visWidgets` in `io-package.json`. The texts of the widgets are translated in `src-widgets/src/i18n`.
-More examples can be found in the [widget set template](https://github.com/ioBroker/ioBroker.vis-2-widgets-react-template).
 
 ### Writing tests
 When done right, testing code is invaluable, because it gives you the 
@@ -150,6 +138,7 @@ Please refer to the [`dev-server` documentation](https://github.com/ioBroker/dev
 
 ### **WORK IN PROGRESS**
 * (m1kad0) initial release
+* (m1kad0) admin: manage shares (create, change, switch off, new link, delete), link and QR code shown once, `publicUrl` setting
 
 ## License
 MIT License

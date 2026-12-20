@@ -1,0 +1,10 @@
+{
+    "Never share this state": "Never share this state",
+    "Guests can never see or change this state, whatever a share says.": "Guests can never see or change this state, whatever a share says.",
+    "Every change needs an action PIN": "Every change needs an action PIN",
+    "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.": "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.",
+    "Lowest value a guest may set": "Lowest value a guest may set",
+    "No share can go below this value.": "No share can go below this value.",
+    "Highest value a guest may set": "Highest value a guest may set",
+    "No share can go above this value.": "No share can go above this value."
+}

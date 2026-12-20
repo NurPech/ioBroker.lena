@@ -8,16 +8,19 @@ Read this file completely before you change anything. ioBroker changes faster th
 
 - Language: TypeScript, compiled by `build-adapter` from `src/` into `build/`. Never edit `build/`.
 - Minimum Node.js version: 22. Do not use APIs that are newer.
-- Build output (`build/`, the built admin UI in `admin/`, `widgets/`, see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
+- Build output (`build/`, the built admin UI in `admin/`, see `.gitignore`) is not in git, and `common.nogit` in `io-package.json` is `true`: users install the adapter from npm only, never from GitHub. Do not commit build output, and do not add a `prepare`, `install` or `postinstall` script that builds; the repository checker rejects those.
 
 | Path | Purpose |
 | --- | --- |
 | `io-package.json` | ioBroker metadata: name, titles, news, dependencies, default config (`native`), objects created on install |
 | `package.json` | npm metadata, dependencies and scripts |
-| `src/main.ts` | Adapter code, starts in `onReady()` |
+| `src/main.ts` | Adapter process. LUNA is a web extension, so the process only checks `native.webInstance` and stays running (do not terminate it, the integration test treats that as a crash) |
+| `src/lib/web-extension.ts` | The web extension (`common.webExtension`), loaded by the `web` adapter: `new LunaWebExtension(server, webSettings, adapter, instanceSettings, app)`. It uses the adapter object and the express app of the web instance and must stop everything in `unload()` |
+| `src/lib/guest-api.ts` | The guest side below `/luna`: serves the page, answers `login`, `view`, `set` and `stream`. Plain node code on top of the `Backend` interface (`backend.ts`), tested with a real HTTP server and a fake backend |
+| `src/lib/access.ts`, `shares.ts`, `secrets.ts`, `rate-limiter.ts`, `types.ts` | Pure logic without ioBroker: what a guest may do (share rules, guardrails at the state, state properties, strictest wins), tokens, hashing, rate limits |
+| `www/` | The guest page (plain JS and CSS, not built). The server sends a strict content security policy: no inline scripts or styles, put texts in with `textContent`, never as HTML |
 | `src/lib/adapter-config.d.ts` | Types of `this.config`, keep them in sync with `native` in `io-package.json` |
 | `src-admin/` | Admin UI (React 19, MUI, `@iobroker/gui-components`, Vite) with its own `package.json`. `npm run build:react` builds it into `admin/`. Never edit the build output in `admin/` (`admin/assets/`, `admin/index_m.html`) |
-| `src-widgets/` | vis-2 widgets (React and TypeScript) with their own `package.json`. `npm run build:widgets` builds them into `widgets/`. Never edit `widgets/` |
 | `test/` | Package tests and integration tests |
 | `.github/workflows/test-and-release.yml` | CI: checks, tests on all supported Node.js versions and OSes, release to npm |
 
@@ -27,7 +30,6 @@ Read this file completely before you change anything. ioBroker changes faster th
 - `npm run check`: type-check the code.
 - `npm run lint`: ESLint with `@iobroker/eslint-config`.
 - `npm run lint:react`: ESLint for `src-admin`.
-- `npm run lint:widgets`: ESLint for `src-widgets`.
 - `npm test`: unit tests and package tests (`package.json` and `io-package.json`).
 - `npm run test:integration`: starts a real js-controller with the adapter and checks that it runs.
 - `npm run translate`: translates new English texts into all languages (see below).
@@ -42,7 +44,6 @@ A change is finished only when these commands pass, and you have run them yourse
 - `npm run check`
 - `npm run lint`
 - `npm run lint:react`
-- `npm run lint:widgets`
 - `npm test`
 - `npm run test:integration`
 
@@ -133,16 +134,19 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 - If the adapter knows of problems that admin cannot see in the objects and states (a license that expires, a login that the service rejects, a device that needs a firmware update), declare `common.supportedMessages.health` and answer the message [`getHealth`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterhealth.md). admin shows the findings on its page "System health".
 - If the adapter refers to states of other adapters in its configuration or its files (scripts, views, scenes, flows), declare `common.supportedMessages.stateUsages` and answer the message [`getStateUsages`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterstateusages.md), so admin can show where a state is used and warn before it is deleted.
 
+### LUNA security rules
+
+- Shares live in the object `<namespace>.shares` (`native.shares`), not in the adapter `native`, so saving the settings can never overwrite them. The web extension reads it and follows `objectChange`, so a revoked share ends at once, also for open streams.
+- Everything that comes from `native.shares` or `common.custom` is untrusted: it goes through `normalizeShares()` and `parseGuardrails()`, which fail closed. A broken limit hides the state, a broken login code drops the share.
+- Guests never get state IDs, only opaque keys. Every write is checked on the server (`resolveAccess()` and `checkWrite()`), the page only shows what is allowed.
+- The secret of a link is stored only as a hash, PINs and login codes only as salted scrypt hashes. Never log tokens, PINs, codes or sessions.
+- An unknown, wrong, revoked and expired token must look the same to the guest.
+
 ### Admin UI
 
-- The React UI lives in `src-admin/src/`: `App` and `components/Settings` for the settings page. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
+- The React UI lives in `src-admin/src/`: `App` and `components/Settings` (tabs "Shares" and "Settings"). `components/Shares` lists the shares and talks to the adapter with `socket.sendTo()` (`listShares`, `createShare`, `updateShare`, `rotateSecret`, `deleteShare`), not through the settings that "Save" stores. `ShareDialog` creates and changes a share (`DialogSelectID` for the states), `LinkDialog` shows the link once with a QR code (`qrcode.react`). The link is `<address of the web instance>/luna/#<token>`; the address comes from `native.publicUrl` or from the web instance object, and the UI warns when it is http. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
 - Texts: `I18n.t("English text")` with the translations in `src-admin/src/i18n/<lang>.json`. Add new texts to `en.json`, then run `npm run translate`.
 - Build with `npm run build:react`, develop with `npm run watch:react`. Install packages for the UI in `src-admin/`, not in the root.
-
-### vis-2 widgets
-
-- The widgets are React components in `src-widgets/src/` based on `@iobroker/types-vis-2`. Build with `npm run build:widgets`; install packages for the widgets in `src-widgets/`.
-- Widget texts are in `src-widgets/src/i18n/<lang>.json`. `npm run translate` does not find them automatically: add new texts to `en.json` and pass the file with `--base`.
 
 ### Translations, README and documentation
 

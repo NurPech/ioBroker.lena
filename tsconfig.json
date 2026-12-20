@@ -47,8 +47,6 @@
         "build/**",
         "src-admin/**",
         "admin/assets/**",
-        "src-widgets/**",
-        "node_modules/**",
-        "widgets/**"
+        "node_modules/**"
     ]
 }

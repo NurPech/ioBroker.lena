@@ -1,0 +1,10 @@
+{
+    "Never share this state": "Ніколи не ділитися цим станом",
+    "Guests can never see or change this state, whatever a share says.": "Гості ніколи не можуть бачити або змінювати цей стан, що б не казав спільний доступ.",
+    "Every change needs an action PIN": "Кожна зміна потребує PIN-коду дії",
+    "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.": "Спільний доступ має задати PIN-код для цього стану, інакше стан не відображається. Використовуйте для замків тощо.",
+    "Lowest value a guest may set": "Найменше значення, яке може задати гість",
+    "No share can go below this value.": "Жоден спільний доступ не може опуститися нижче цього значення.",
+    "Highest value a guest may set": "Найбільше значення, яке може задати гість",
+    "No share can go above this value.": "Жоден спільний доступ не може перевищити це значення."
+}
