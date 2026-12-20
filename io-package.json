@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "lena",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "news": {
+      "0.0.2": {
+        "en": "guest page: the slider has a visible thumb and a filled track, buttons react to a tap",
+        "de": "Gästeseite: Der Slider hat einen Daumen und eine volle Spur, Tippe reagiert",
+        "ru": "гостевая страница: на слайдере виден большой палец и заполненная дорожка, кнопки реагируют на нажатие",
+        "pt": "página de convidado: a barra tem um polegar e uma faixa cheia; os botões reagem a um toque",
+        "nl": "gastenpagina: de schuifregelaar heeft een zichtbare duim en een vol nummer, knoppen reageren op een tik",
+        "fr": "page invitée : le curseur a un pouce visible et une piste pleine, les boutons réagissent",
+        "it": "guest page: il cursore ha un pollice e una traccia piena, i tasti reagiscono",
+        "es": "página de invitados: el cursor ve el pulgar y una pista llena, los botones reaccionan al tocar",
+        "pl": "strona gościa: suwak ma widoczny kciuk i wypełniony utwór, przyciski reagują na dotknięcie",
+        "uk": "гостьова сторінка: повзунок має видимий великий палець і заповнений трек, кнопки реагують на натискання",
+        "zh-cn": "访客页面：滑块具有可见的滑块和填充的轨道，按钮会对点击做出反应"
+      },
       "0.0.1": {
         "en": "initial release\nadmin: manage shares (create, change, switch off, new link, delete), link and QR code shown once, `publicUrl` setting",
         "de": "erste Version\nAdmin: Shares verwalten (Link erstellen, ändern, abschalten, löschen), Link und QR Code einmalig, `publicURL`-Einstellung",

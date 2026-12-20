@@ -1,6 +1,6 @@
 {
   "name": "iobroker.lena",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "LENA (Lightweight Ephemeral Named Access) is an ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
   "author": {
     "name": "m1kad0",

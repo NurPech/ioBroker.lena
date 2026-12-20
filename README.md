@@ -96,8 +96,7 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.0.2 (2026-12-20)
 * (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap
 
 ### 0.0.1 (2026-12-20)
