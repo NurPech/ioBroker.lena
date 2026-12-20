@@ -283,6 +283,9 @@
             const plus = el('button', '', '+');
             const sync = () => {
                 valueEl.textContent = item.unit ? `${range.value} ${item.unit}` : range.value;
+                const span = item.max - item.min;
+                const fill = span > 0 ? ((Number(range.value) - item.min) / span) * 100 : 0;
+                range.style.setProperty('--fill', `${fill}%`);
             };
             sync();
             range.addEventListener('input', sync);
