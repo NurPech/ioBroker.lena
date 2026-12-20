@@ -74,7 +74,7 @@ export interface Backend {
      * @param callback Called when the time is over
      * @param ms Time in ms
      */
-    setTimeout(callback: () => void, ms: number): unknown;
+    setTimeout: (callback: () => void, ms: number) => unknown;
     /**
      * Stops a timer
      *
@@ -87,7 +87,7 @@ export interface Backend {
      * @param callback Called every time
      * @param ms Time in ms
      */
-    setInterval(callback: () => void, ms: number): unknown;
+    setInterval: (callback: () => void, ms: number) => unknown;
     /**
      * Stops a repeating timer
      *
