@@ -10,18 +10,18 @@ import { ShareService } from './lib/share-service';
 import { normalizeShares } from './lib/shares';
 
 /**
- * The adapter process of LUNA. The guests are served by the web extension (`lib/web-extension.ts`), which is loaded
+ * The adapter process of LENA. The guests are served by the web extension (`lib/web-extension.ts`), which is loaded
  * by the `web` adapter. This process stays running and does the administration: the admin and scripts talk to it
  * with messages to create, change and delete shares, see `lib/share-service.ts`.
  */
-class Luna extends utils.Adapter {
+class Lena extends utils.Adapter {
     /** Created in `onReady()`, when the namespace is known */
     private service: ShareService | undefined;
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
             ...options,
-            name: 'luna',
+            name: 'lena',
         });
         this.on('ready', this.onReady.bind(this));
         this.on('message', this.onMessage.bind(this));
@@ -59,13 +59,13 @@ class Luna extends utils.Adapter {
         if (!this.config.webInstance) {
             await this.setState('info.extension', false, true);
             this.log.error(
-                'No web instance configured. Select the web instance that should serve LUNA in the settings.',
+                'No web instance configured. Select the web instance that should serve LENA in the settings.',
             );
             return;
         }
 
         await this.setState('info.extension', true, true);
-        this.log.info(`LUNA is served by the web instance ${this.config.webInstance}`);
+        this.log.info(`LENA is served by the web instance ${this.config.webInstance}`);
     }
 
     /**
@@ -104,8 +104,8 @@ class Luna extends utils.Adapter {
 }
 if (require.main !== module) {
     // Export the constructor in compact mode
-    module.exports = (options: Partial<utils.AdapterOptions> | undefined) => new Luna(options);
+    module.exports = (options: Partial<utils.AdapterOptions> | undefined) => new Lena(options);
 } else {
     // otherwise start the instance directly
-    (() => new Luna())();
+    (() => new Lena())();
 }

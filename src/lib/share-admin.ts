@@ -358,7 +358,7 @@ export function deleteShare(shares: readonly Share[], id: string): { shares: Sha
  * when a guest finds a device missing. The server enforces the same rules when a guest asks.
  *
  * @param items The items of the share
- * @param namespace Namespace of the LUNA instance, the key of the guardrails
+ * @param namespace Namespace of the LENA instance, the key of the guardrails
  * @param getObject Reads an object
  */
 export async function checkItems(
@@ -375,9 +375,9 @@ export async function checkItems(
         }
         const guard = parseGuardrails(obj.common.custom, namespace);
         if (guard.neverShare) {
-            problems.push(`${item.id} must never be shared (see its LUNA settings)`);
+            problems.push(`${item.id} must never be shared (see its LENA settings)`);
         } else if (item.mode === 'write' && guard.requirePin && !item.pinHash) {
-            problems.push(`${item.id} needs an action PIN (see its LUNA settings)`);
+            problems.push(`${item.id} needs an action PIN (see its LENA settings)`);
         }
     }
     return problems;
@@ -386,13 +386,13 @@ export async function checkItems(
 const SHARE_WORD: Partial<Record<string, string>> = { en: 'Share', de: 'Freigabe' };
 
 /**
- * The places where LUNA uses states, for the message `getStateUsages`
+ * The places where LENA uses states, for the message `getStateUsages`
  *
  * @param shares The shares
  * @param request What admin asked for
  * @param request.ids Only the usages of these IDs
  * @param request.lang Language of the texts
- * @param instance The LUNA instance, e.g. `luna.0`
+ * @param instance The LENA instance, e.g. `lena.0`
  * @param now Current time in ms since epoch
  */
 export function usagesOf(

@@ -5,9 +5,9 @@ import type { Backend, ObjectInfo } from './backend';
 import { PREFIX } from './guest-api';
 import { createSecret, hashSecret } from './secrets';
 import { buildToken } from './shares';
-import LunaWebExtension from './web-extension';
+import LenaWebExtension from './web-extension';
 
-class TestExtension extends LunaWebExtension {
+class TestExtension extends LenaWebExtension {
     public static backend: Backend;
 
     protected createBackend(): Backend {
@@ -15,7 +15,7 @@ class TestExtension extends LunaWebExtension {
     }
 }
 
-describe('LunaWebExtension', () => {
+describe('LenaWebExtension', () => {
     const messages: string[] = [];
     let sharesObject: ObjectInfo | null;
     let subscribed: string[];
@@ -35,17 +35,17 @@ describe('LunaWebExtension', () => {
         };
     }
 
-    function createExtension(): LunaWebExtension {
+    function createExtension(): LenaWebExtension {
         return new TestExtension(
             {} as Server,
             { secure: false, port: 8082 },
             {} as ioBroker.Adapter,
-            { _id: 'system.adapter.luna.0' },
+            { _id: 'system.adapter.lena.0' },
             { use: () => undefined } as unknown as Express,
         );
     }
 
-    async function ask(extension: LunaWebExtension): Promise<number> {
+    async function ask(extension: LenaWebExtension): Promise<number> {
         const route = extension.publicRoutes()[0];
         let status = 0;
         const req = {
@@ -97,34 +97,34 @@ describe('LunaWebExtension', () => {
         assert.equal(extension.supportsHotReload, true);
         assert.deepEqual(
             extension.publicRoutes().map(r => r.path),
-            ['/luna'],
+            ['/lena'],
         );
     });
 
     it('loads the shares before it is ready and follows the shares object', async () => {
         const extension = createExtension();
         await new Promise<void>(resolve => extension.waitForReady(resolve));
-        assert.deepEqual(subscribed, ['luna.0.shares']);
+        assert.deepEqual(subscribed, ['lena.0.shares']);
         assert.equal(await ask(extension), 200);
     });
 
     it('stops accepting a share the moment the shares object changes', async () => {
         const extension = createExtension();
         await new Promise<void>(resolve => extension.waitForReady(resolve));
-        extension.objectChange('luna.0.shares', { native: { shares: [validShare({ revoked: true })] } } as never);
+        extension.objectChange('lena.0.shares', { native: { shares: [validShare({ revoked: true })] } } as never);
         assert.equal(await ask(extension), 401);
-        extension.objectChange('luna.0.shares', { native: { shares: [validShare()] } } as never);
+        extension.objectChange('lena.0.shares', { native: { shares: [validShare()] } } as never);
         assert.equal(await ask(extension), 200);
-        extension.objectChange('luna.0.shares', null);
+        extension.objectChange('lena.0.shares', null);
         assert.equal(await ask(extension), 401);
     });
 
     it('ignores changes of other objects and reports shares that are not valid', async () => {
         const extension = createExtension();
         await new Promise<void>(resolve => extension.waitForReady(resolve));
-        extension.objectChange('luna.0.other', { native: { shares: [] } } as never);
+        extension.objectChange('lena.0.other', { native: { shares: [] } } as never);
         assert.equal(await ask(extension), 200);
-        extension.objectChange('luna.0.shares', { native: { shares: [validShare({ secretHash: 'bad' })] } } as never);
+        extension.objectChange('lena.0.shares', { native: { shares: [validShare({ secretHash: 'bad' })] } } as never);
         assert.equal(await ask(extension), 401);
         assert.ok(messages.some(m => m.includes('ignores a share')));
     });

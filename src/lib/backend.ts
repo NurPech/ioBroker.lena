@@ -1,6 +1,6 @@
 import type { StateInfo } from './types';
 
-/** The parts of an object that LUNA looks at */
+/** The parts of an object that LENA looks at */
 export interface ObjectInfo {
     /** Type of the object, only `state` can be shared */
     type: string;
@@ -111,7 +111,7 @@ function pickBoolean(value: unknown): boolean | undefined {
 }
 
 /**
- * Takes the parts of an object that LUNA uses and drops the rest, so nothing unexpected is passed on
+ * Takes the parts of an object that LENA uses and drops the rest, so nothing unexpected is passed on
  *
  * @param obj An object from ioBroker
  * @param obj.type Type of the object

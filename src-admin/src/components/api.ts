@@ -99,7 +99,7 @@ export function codesToMessage(codes: CodeDraft[]): Record<string, unknown>[] {
  * @param token Secret of the share
  */
 export function buildLink(base: string, token: string): string {
-    return `${base.replace(/\/+$/, '')}/luna/#${token}`;
+    return `${base.replace(/\/+$/, '')}/lena/#${token}`;
 }
 
 /**

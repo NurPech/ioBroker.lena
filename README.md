@@ -1,18 +1,18 @@
-![Logo](admin/luna.png)
-# ioBroker.luna
+![Logo](admin/lena.png)
+# ioBroker.lena
 
-[![NPM version](https://img.shields.io/npm/v/iobroker.luna.svg)](https://www.npmjs.com/package/iobroker.luna)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.luna.svg)](https://www.npmjs.com/package/iobroker.luna)
-![Number of Installations](https://iobroker.live/badges/luna-installed.svg)
-![Current version in stable repository](https://iobroker.live/badges/luna-stable.svg)
+[![NPM version](https://img.shields.io/npm/v/iobroker.lena.svg)](https://www.npmjs.com/package/iobroker.lena)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.lena.svg)](https://www.npmjs.com/package/iobroker.lena)
+![Number of Installations](https://iobroker.live/badges/lena-installed.svg)
+![Current version in stable repository](https://iobroker.live/badges/lena-stable.svg)
 
-[![NPM](https://nodei.co/npm/iobroker.luna.png?downloads=true)](https://nodei.co/npm/iobroker.luna/)
+[![NPM](https://nodei.co/npm/iobroker.lena.png?downloads=true)](https://nodei.co/npm/iobroker.lena/)
 
-**Tests:** ![Test and Release](https://github.com/NurPech/ioBroker.luna/workflows/Test%20and%20Release/badge.svg)
+**Tests:** ![Test and Release](https://github.com/NurPech/ioBroker.lena/workflows/Test%20and%20Release/badge.svg)
 
-## luna adapter for ioBroker
+## lena adapter for ioBroker
 
-LUNA (Limited Untrusted Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.
+LENA (Lightweight Ephemeral Named Access) is an ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.
 
 ## Developer manual
 This section is intended for the developer. It can be deleted later.
@@ -25,7 +25,7 @@ You can check other adapters for examples or ask in the developer community. Usi
 ### Getting started
 
 You are almost done, only a few steps left:
-1. Create a new repository on GitHub with the name `ioBroker.luna`
+1. Create a new repository on GitHub with the name `ioBroker.lena`
 1. Initialize the current folder as a new git repository:  
     ```bash
     git init -b main
@@ -34,14 +34,14 @@ You are almost done, only a few steps left:
     ```
 1. Link your local repository with the one on GitHub:  
     ```bash
-    git remote add origin https://github.com/NurPech/ioBroker.luna
+    git remote add origin https://github.com/NurPech/ioBroker.lena
     ```
 
 1. Push all files to the GitHub repo:  
     ```bash
     git push origin main
     ```
-1. Add a new secret under https://github.com/NurPech/ioBroker.luna/settings/secrets. It must be named `AUTO_MERGE_TOKEN` and contain a personal access token with push access to the repository, e.g. yours. You can create a new token under https://github.com/settings/tokens.
+1. Add a new secret under https://github.com/NurPech/ioBroker.lena/settings/secrets. It must be named `AUTO_MERGE_TOKEN` and contain a personal access token with push access to the repository, e.g. yours. You can create a new token under https://github.com/settings/tokens.
 
 1. Head over to [src/main.ts](src/main.ts) and start programming!
 

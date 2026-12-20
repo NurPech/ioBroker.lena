@@ -1,7 +1,7 @@
 {
-    "luna adapter settings": "Adaptereinstellungen für luna",
+    "lena adapter settings": "Adaptereinstellungen für lena",
     "webInstance": "Web-Instanz",
-    "webInstanceHelp": "Web-Instanz, die LUNA ausliefert, z. B. web.0. * steht für alle Web-Instanzen.",
+    "webInstanceHelp": "Web-Instanz, die LENA ausliefert, z. B. web.0. * steht für alle Web-Instanzen.",
     "Action PIN": "Aktions-PIN",
     "Add login code": "Anmeldecode hinzufügen",
     "Add states": "States hinzufügen",

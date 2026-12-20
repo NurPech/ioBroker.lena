@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor, Gemini and others) working on **ioBroker.luna**, an ioBroker adapter. The project was created with [`@iobroker/create-adapter`](https://github.com/ioBroker/create-adapter); the answers are stored in `.create-adapter.json`.
+Instructions for AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor, Gemini and others) working on **ioBroker.lena**, an ioBroker adapter. The project was created with [`@iobroker/create-adapter`](https://github.com/ioBroker/create-adapter); the answers are stored in `.create-adapter.json`.
 
 Read this file completely before you change anything. ioBroker changes faster than your training data: when this file contradicts what you remember, this file wins. When you are not sure, read the linked documentation instead of guessing. Keep this file up to date when the project structure changes.
 
@@ -14,9 +14,9 @@ Read this file completely before you change anything. ioBroker changes faster th
 | --- | --- |
 | `io-package.json` | ioBroker metadata: name, titles, news, dependencies, default config (`native`), objects created on install |
 | `package.json` | npm metadata, dependencies and scripts |
-| `src/main.ts` | Adapter process. LUNA is a web extension, so the process only checks `native.webInstance` and stays running (do not terminate it, the integration test treats that as a crash) |
-| `src/lib/web-extension.ts` | The web extension (`common.webExtension`), loaded by the `web` adapter: `new LunaWebExtension(server, webSettings, adapter, instanceSettings, app)`. It uses the adapter object and the express app of the web instance and must stop everything in `unload()` |
-| `src/lib/guest-api.ts` | The guest side below `/luna`: serves the page, answers `login`, `view`, `set` and `stream`. Plain node code on top of the `Backend` interface (`backend.ts`), tested with a real HTTP server and a fake backend |
+| `src/main.ts` | Adapter process. LENA is a web extension, so the process only checks `native.webInstance` and stays running (do not terminate it, the integration test treats that as a crash) |
+| `src/lib/web-extension.ts` | The web extension (`common.webExtension`), loaded by the `web` adapter: `new LenaWebExtension(server, webSettings, adapter, instanceSettings, app)`. It uses the adapter object and the express app of the web instance and must stop everything in `unload()` |
+| `src/lib/guest-api.ts` | The guest side below `/lena`: serves the page, answers `login`, `view`, `set` and `stream`. Plain node code on top of the `Backend` interface (`backend.ts`), tested with a real HTTP server and a fake backend |
 | `src/lib/access.ts`, `shares.ts`, `secrets.ts`, `rate-limiter.ts`, `types.ts` | Pure logic without ioBroker: what a guest may do (share rules, guardrails at the state, state properties, strictest wins), tokens, hashing, rate limits |
 | `www/` | The guest page (plain JS and CSS, not built). The server sends a strict content security policy: no inline scripts or styles, put texts in with `textContent`, never as HTML |
 | `src/lib/adapter-config.d.ts` | Types of `this.config`, keep them in sync with `native` in `io-package.json` |
@@ -52,7 +52,7 @@ Do not report success without running them, and report failures honestly.
 For bigger changes, run the ioBroker repository checker in the project folder. It needs network access and the repository on GitHub:
 
 ```bash
-npx @iobroker/repochecker https://github.com/NurPech/ioBroker.luna --local
+npx @iobroker/repochecker https://github.com/NurPech/ioBroker.lena --local
 ```
 
 ## Never do this without an explicit request of the user
@@ -93,7 +93,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 ### Names and language
 
 - Code, identifiers, comments, log messages, README and commit messages are in English. Other languages only come from the translation files.
-- The repository is called `ioBroker.luna`, the npm package `iobroker.luna`.
+- The repository is called `ioBroker.lena`, the npm package `iobroker.lena`.
 - Object IDs: use stable IDs (serial numbers, device IDs), not display names that the user can change. A dot separates hierarchy levels and must not appear inside a part. Clean IDs built from external data with `name.replace(this.FORBIDDEN_CHARS, "_")` and prefer `A-Za-z0-9-_`.
 
 ### io-package.json and package.json
@@ -134,7 +134,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 - If the adapter knows of problems that admin cannot see in the objects and states (a license that expires, a login that the service rejects, a device that needs a firmware update), declare `common.supportedMessages.health` and answer the message [`getHealth`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterhealth.md). admin shows the findings on its page "System health".
 - If the adapter refers to states of other adapters in its configuration or its files (scripts, views, scenes, flows), declare `common.supportedMessages.stateUsages` and answer the message [`getStateUsages`](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/adapterstateusages.md), so admin can show where a state is used and warn before it is deleted.
 
-### LUNA security rules
+### LENA security rules
 
 - Shares live in the object `<namespace>.shares` (`native.shares`), not in the adapter `native`, so saving the settings can never overwrite them. The web extension reads it and follows `objectChange`, so a revoked share ends at once, also for open streams.
 - Everything that comes from `native.shares` or `common.custom` is untrusted: it goes through `normalizeShares()` and `parseGuardrails()`, which fail closed. A broken limit hides the state, a broken login code drops the share.
@@ -144,7 +144,7 @@ Do not create `io-package.json`, a GitHub repository, or a full project scaffold
 
 ### Admin UI
 
-- The React UI lives in `src-admin/src/`: `App` and `components/Settings` (tabs "Shares" and "Settings"). `components/Shares` lists the shares and talks to the adapter with `socket.sendTo()` (`listShares`, `createShare`, `updateShare`, `rotateSecret`, `deleteShare`), not through the settings that "Save" stores. `ShareDialog` creates and changes a share (`DialogSelectID` for the states), `LinkDialog` shows the link once with a QR code (`qrcode.react`). The link is `<address of the web instance>/luna/#<token>`; the address comes from `native.publicUrl` or from the web instance object, and the UI warns when it is http. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
+- The React UI lives in `src-admin/src/`: `App` and `components/Settings` (tabs "Shares" and "Settings"). `components/Shares` lists the shares and talks to the adapter with `socket.sendTo()` (`listShares`, `createShare`, `updateShare`, `rotateSecret`, `deleteShare`), not through the settings that "Save" stores. `ShareDialog` creates and changes a share (`DialogSelectID` for the states), `LinkDialog` shows the link once with a QR code (`qrcode.react`). The link is `<address of the web instance>/lena/#<token>`; the address comes from `native.publicUrl` or from the web instance object, and the UI warns when it is http. It uses MUI and `@iobroker/gui-components` (`GenericApp`, `I18n`, theme and dialogs). Use these components instead of adding other UI libraries.
 - Texts: `I18n.t("English text")` with the translations in `src-admin/src/i18n/<lang>.json`. Add new texts to `en.json`, then run `npm run translate`.
 - Build with `npm run build:react`, develop with `npm run watch:react`. Install packages for the UI in `src-admin/`, not in the root.
 

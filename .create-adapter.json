@@ -1,9 +1,9 @@
 {
     "cli": true,
     "target": "directory",
-    "adapterName": "luna",
+    "adapterName": "lena",
     "title": "Limited Untrusted Named Access",
-    "description": "LUNA (Limited Untrusted Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
+    "description": "LENA (Lightweight Ephemeral Named Access) is an ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
     "keywords": [
         "ioBroker",
         "security",

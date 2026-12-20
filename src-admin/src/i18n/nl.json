@@ -1,7 +1,7 @@
 {
-    "luna adapter settings": "Adapterinstellingen voor luna",
+    "lena adapter settings": "Adapterinstellingen voor lena",
     "webInstance": "Web-instantie",
-    "webInstanceHelp": "Web-instantie die LUNA aanbiedt, bijv. web.0. Gebruik * voor alle web-instanties.",
+    "webInstanceHelp": "Web-instantie die LENA aanbiedt, bijv. web.0. Gebruik * voor alle web-instanties.",
     "Action PIN": "Actie-PIN",
     "Add login code": "Inlogcode toevoegen",
     "Add states": "States toevoegen",

@@ -107,7 +107,7 @@ describe('GuestApi', () => {
             headers.Authorization = `Bearer ${useToken}`;
         }
         if (options.session) {
-            headers['X-Luna-Session'] = options.session;
+            headers['X-Lena-Session'] = options.session;
         }
         let body: string | undefined;
         if (options.raw !== undefined) {
@@ -141,27 +141,27 @@ describe('GuestApi', () => {
                 unit: '°C',
                 min: 5,
                 max: 30,
-                custom: { 'luna.0': { min: 16, max: 26 } },
+                custom: { 'lena.0': { min: 16, max: 26 } },
             }),
         );
         backend.objects.set(LAMP, stateObject({ type: 'boolean', name: 'Lamp', role: 'switch' }));
         backend.objects.set(
             LOCK,
-            stateObject({ type: 'boolean', name: 'Front door', custom: { 'luna.0': { requirePin: true } } }),
+            stateObject({ type: 'boolean', name: 'Front door', custom: { 'lena.0': { requirePin: true } } }),
         );
         backend.objects.set(
             SECRET_STATE,
-            stateObject({ type: 'string', name: 'Alarm code', custom: { 'luna.0': { neverShare: true } } }),
+            stateObject({ type: 'string', name: 'Alarm code', custom: { 'lena.0': { neverShare: true } } }),
         );
         backend.objects.set(
             BROKEN,
-            stateObject({ type: 'boolean', name: 'Broken', custom: { 'luna.0': { min: 'abc' } } }),
+            stateObject({ type: 'boolean', name: 'Broken', custom: { 'lena.0': { min: 'abc' } } }),
         );
         backend.states.set(THERMO, { val: 21, ts: 1000 });
         backend.states.set(LAMP, { val: false, ts: 2000 });
         backend.states.set(LOCK, { val: true, ts: 3000 });
         backend.states.set(SECRET_STATE, { val: 'topsecret', ts: 4000 });
-        api = new GuestApi({ backend, namespace: 'luna.0', language: 'en' });
+        api = new GuestApi({ backend, namespace: 'lena.0', language: 'en' });
         api.setShares([makeShare()]);
         server = createServer((req, res) => {
             // what web does for all paths
@@ -184,9 +184,9 @@ describe('GuestApi', () => {
 
     describe('the guest page', () => {
         it('serves the page with strict headers', async () => {
-            const res = await call('GET', '/luna/', { token: null });
+            const res = await call('GET', '/lena/', { token: null });
             assert.equal(res.status, 200);
-            assert.match(String(res.body), /LUNA/);
+            assert.match(String(res.body), /LENA/);
             assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
             assert.equal(res.headers.get('cache-control'), 'no-store');
             assert.equal(res.headers.get('x-frame-options'), 'DENY');
@@ -195,7 +195,7 @@ describe('GuestApi', () => {
         });
 
         it('does not let other sites read the answers, whatever web allows', async () => {
-            for (const path of ['/luna/', '/luna/api/view', '/luna/api/nothing']) {
+            for (const path of ['/lena/', '/lena/api/view', '/lena/api/nothing']) {
                 const res = await call('GET', path);
                 assert.equal(res.headers.get('access-control-allow-origin'), null, path);
                 assert.equal(res.headers.get('access-control-allow-credentials'), null, path);
@@ -203,29 +203,29 @@ describe('GuestApi', () => {
         });
 
         it('serves the script and the style, and nothing else from the folder', async () => {
-            assert.equal((await call('GET', '/luna/app.js', { token: null })).status, 200);
-            assert.equal((await call('GET', '/luna/style.css', { token: null })).status, 200);
-            assert.equal((await call('GET', '/luna/package.json', { token: null })).body, 'next');
-            assert.equal((await call('GET', '/luna/../package.json', { token: null })).body, 'next');
-            assert.equal((await call('GET', '/luna/%2e%2e/package.json', { token: null })).body, 'next');
+            assert.equal((await call('GET', '/lena/app.js', { token: null })).status, 200);
+            assert.equal((await call('GET', '/lena/style.css', { token: null })).status, 200);
+            assert.equal((await call('GET', '/lena/package.json', { token: null })).body, 'next');
+            assert.equal((await call('GET', '/lena/../package.json', { token: null })).body, 'next');
+            assert.equal((await call('GET', '/lena/%2e%2e/package.json', { token: null })).body, 'next');
         });
 
-        it('redirects /luna to /luna/ and leaves other paths to web', async () => {
-            const res = await fetch(`${base}/luna`, { redirect: 'manual' });
+        it('redirects /lena to /lena/ and leaves other paths to web', async () => {
+            const res = await fetch(`${base}/lena`, { redirect: 'manual' });
             assert.equal(res.status, 302);
-            assert.equal(res.headers.get('location'), 'luna/');
+            assert.equal(res.headers.get('location'), 'lena/');
             assert.equal((await call('GET', '/admin/', { token: null })).body, 'next');
-            assert.equal((await call('GET', '/lunatic', { token: null })).body, 'next');
+            assert.equal((await call('GET', '/lenatic', { token: null })).body, 'next');
         });
     });
 
     describe('authentication', () => {
         it('answers a missing, wrong and unknown token the same way', async () => {
             const answers = [
-                await call('GET', '/luna/api/view', { token: null }),
-                await call('GET', '/luna/api/view', { token: buildToken('anna', createSecret()) }),
-                await call('GET', '/luna/api/view', { token: buildToken('bob', secret) }),
-                await call('GET', '/luna/api/view', { token: 'rubbish' }),
+                await call('GET', '/lena/api/view', { token: null }),
+                await call('GET', '/lena/api/view', { token: buildToken('anna', createSecret()) }),
+                await call('GET', '/lena/api/view', { token: buildToken('bob', secret) }),
+                await call('GET', '/lena/api/view', { token: 'rubbish' }),
             ];
             for (const answer of answers) {
                 assert.equal(answer.status, 401);
@@ -235,32 +235,32 @@ describe('GuestApi', () => {
 
         it('rejects a revoked and an expired share like an unknown one', async () => {
             api.setShares([makeShare({ revoked: true })]);
-            assert.deepEqual((await call('GET', '/luna/api/view')).body, { error: 'unauthorized' });
+            assert.deepEqual((await call('GET', '/lena/api/view')).body, { error: 'unauthorized' });
             api.setShares([makeShare({ expiresAt: Date.now() - 1 })]);
-            assert.deepEqual((await call('GET', '/luna/api/view')).body, { error: 'unauthorized' });
+            assert.deepEqual((await call('GET', '/lena/api/view')).body, { error: 'unauthorized' });
         });
 
         it('blocks an address after too many wrong tokens', async () => {
             for (let i = 0; i < 30; i++) {
-                await call('GET', '/luna/api/view', { token: buildToken('anna', createSecret()) });
+                await call('GET', '/lena/api/view', { token: buildToken('anna', createSecret()) });
             }
-            const blocked = await call('GET', '/luna/api/view');
+            const blocked = await call('GET', '/lena/api/view');
             assert.equal(blocked.status, 429);
             assert.ok(Number(blocked.headers.get('retry-after')) > 0);
         });
 
         it('only knows the documented endpoints and methods', async () => {
-            assert.equal((await call('GET', '/luna/api/nothing')).status, 404);
-            assert.equal((await call('GET', '/luna/api/constructor')).status, 404);
-            assert.equal((await call('GET', '/luna/api/__proto__')).status, 404);
-            assert.equal((await call('POST', '/luna/api/view', { body: {} })).status, 405);
-            assert.equal((await call('GET', '/luna/api/set')).status, 405);
+            assert.equal((await call('GET', '/lena/api/nothing')).status, 404);
+            assert.equal((await call('GET', '/lena/api/constructor')).status, 404);
+            assert.equal((await call('GET', '/lena/api/__proto__')).status, 404);
+            assert.equal((await call('POST', '/lena/api/view', { body: {} })).status, 405);
+            assert.equal((await call('GET', '/lena/api/set')).status, 405);
         });
     });
 
     describe('view', () => {
         it('shows what the guest may see and nothing else', async () => {
-            const res = await call('GET', '/luna/api/view');
+            const res = await call('GET', '/lena/api/view');
             assert.equal(res.status, 200);
             assert.equal(res.body.share.name, 'Anna');
             const names = res.body.items.map((i: { name: string }) => i.name);
@@ -268,19 +268,19 @@ describe('GuestApi', () => {
         });
 
         it('does not show states that must never be shared or whose limits are broken', async () => {
-            const text = JSON.stringify((await call('GET', '/luna/api/view')).body);
+            const text = JSON.stringify((await call('GET', '/lena/api/view')).body);
             assert.doesNotMatch(text, /Alarm code|topsecret|Broken/);
         });
 
         it('does not tell the guest the IDs of the states', async () => {
-            const text = JSON.stringify((await call('GET', '/luna/api/view')).body);
+            const text = JSON.stringify((await call('GET', '/lena/api/view')).body);
             for (const id of [THERMO, LAMP, LOCK, 'hm-rpc']) {
                 assert.equal(text.includes(id), false, id);
             }
         });
 
         it('applies the limits of share and guardrails', async () => {
-            const items = (await call('GET', '/luna/api/view')).body.items;
+            const items = (await call('GET', '/lena/api/view')).body.items;
             const thermo = items.find((i: { name: string }) => i.name === 'Thermostat');
             assert.equal(thermo.min, 19);
             assert.equal(thermo.max, 23);
@@ -295,13 +295,13 @@ describe('GuestApi', () => {
             const share = makeShare();
             share.items = share.items.map(i => (i.id === LOCK ? { id: LOCK, mode: 'write' } : i));
             api.setShares([share]);
-            const names = (await call('GET', '/luna/api/view')).body.items.map((i: { name: string }) => i.name);
+            const names = (await call('GET', '/lena/api/view')).body.items.map((i: { name: string }) => i.name);
             assert.equal(names.includes('Front door'), false);
         });
 
         it('skips objects that are not states', async () => {
             backend.objects.set(LAMP, { type: 'channel', common: {}, native: {} });
-            const names = (await call('GET', '/luna/api/view')).body.items.map((i: { name: string }) => i.name);
+            const names = (await call('GET', '/lena/api/view')).body.items.map((i: { name: string }) => i.name);
             assert.equal(names.includes('Lamp'), false);
         });
     });
@@ -310,23 +310,23 @@ describe('GuestApi', () => {
         const key = (id: string): string => itemKey('anna', id);
 
         it('writes a value inside the limits as a command', async () => {
-            const res = await call('POST', '/luna/api/set', { body: { key: key(THERMO), value: 22 } });
+            const res = await call('POST', '/lena/api/set', { body: { key: key(THERMO), value: 22 } });
             assert.equal(res.status, 200);
             assert.deepEqual(backend.sets, [{ id: THERMO, val: 22 }]);
         });
 
         it('rejects values outside the limits and of the wrong type', async () => {
             for (const value of [18.9, 23.1, 30, '22', null, true, NaN]) {
-                const res = await call('POST', '/luna/api/set', { body: { key: key(THERMO), value } });
+                const res = await call('POST', '/lena/api/set', { body: { key: key(THERMO), value } });
                 assert.equal(res.status, 400, String(value));
             }
             assert.deepEqual(backend.sets, []);
         });
 
         it('writes a boolean', async () => {
-            assert.equal((await call('POST', '/luna/api/set', { body: { key: key(LAMP), value: true } })).status, 200);
+            assert.equal((await call('POST', '/lena/api/set', { body: { key: key(LAMP), value: true } })).status, 200);
             assert.equal(
-                (await call('POST', '/luna/api/set', { body: { key: key(LAMP), value: 'true' } })).status,
+                (await call('POST', '/lena/api/set', { body: { key: key(LAMP), value: 'true' } })).status,
                 400,
             );
             assert.deepEqual(backend.sets, [{ id: LAMP, val: true }]);
@@ -336,60 +336,60 @@ describe('GuestApi', () => {
             const share = makeShare();
             share.items = [{ id: LAMP, mode: 'read' }];
             api.setShares([share]);
-            const res = await call('POST', '/luna/api/set', { body: { key: key(LAMP), value: true } });
+            const res = await call('POST', '/lena/api/set', { body: { key: key(LAMP), value: true } });
             assert.equal(res.status, 403);
             assert.deepEqual(backend.sets, []);
         });
 
         it('treats hidden and unknown items as not found', async () => {
             for (const id of [SECRET_STATE, BROKEN, 'system.adapter.admin.0.alive']) {
-                const res = await call('POST', '/luna/api/set', { body: { key: key(id), value: true } });
+                const res = await call('POST', '/lena/api/set', { body: { key: key(id), value: true } });
                 assert.equal(res.status, 404, id);
             }
-            assert.equal((await call('POST', '/luna/api/set', { body: { key: THERMO, value: 21 } })).status, 404);
+            assert.equal((await call('POST', '/lena/api/set', { body: { key: THERMO, value: 21 } })).status, 404);
             assert.deepEqual(backend.sets, []);
         });
 
         it('rejects a body that is too big, not JSON or of the wrong type', async () => {
             assert.equal(
                 (
-                    await call('POST', '/luna/api/set', {
+                    await call('POST', '/lena/api/set', {
                         raw: JSON.stringify({ key: key(LAMP), value: true, pad: 'x'.repeat(5000) }),
                     })
                 ).status,
                 400,
             );
-            assert.equal((await call('POST', '/luna/api/set', { raw: '{nope' })).status, 400);
-            assert.equal((await call('POST', '/luna/api/set', { raw: '[]' })).status, 400);
+            assert.equal((await call('POST', '/lena/api/set', { raw: '{nope' })).status, 400);
+            assert.equal((await call('POST', '/lena/api/set', { raw: '[]' })).status, 400);
             assert.equal(
-                (await call('POST', '/luna/api/set', { raw: 'key=1', contentType: 'text/plain' })).status,
+                (await call('POST', '/lena/api/set', { raw: 'key=1', contentType: 'text/plain' })).status,
                 400,
             );
             assert.deepEqual(backend.sets, []);
         });
 
         it('asks for the PIN before it switches something that needs one', async () => {
-            const missing = await call('POST', '/luna/api/set', { body: { key: key(LOCK), value: false } });
+            const missing = await call('POST', '/lena/api/set', { body: { key: key(LOCK), value: false } });
             assert.equal(missing.status, 403);
             assert.deepEqual(missing.body, { error: 'pin-required' });
-            const wrong = await call('POST', '/luna/api/set', { body: { key: key(LOCK), value: false, pin: '0000' } });
+            const wrong = await call('POST', '/lena/api/set', { body: { key: key(LOCK), value: false, pin: '0000' } });
             assert.deepEqual(wrong.body, { error: 'wrong-pin' });
             assert.deepEqual(backend.sets, []);
-            const right = await call('POST', '/luna/api/set', { body: { key: key(LOCK), value: false, pin: '4711' } });
+            const right = await call('POST', '/lena/api/set', { body: { key: key(LOCK), value: false, pin: '4711' } });
             assert.equal(right.status, 200);
             assert.deepEqual(backend.sets, [{ id: LOCK, val: false }]);
         });
 
         it('checks the value before the PIN, so a bad value never counts as a wrong PIN', async () => {
-            const res = await call('POST', '/luna/api/set', { body: { key: key(LOCK), value: 'open', pin: '0000' } });
+            const res = await call('POST', '/lena/api/set', { body: { key: key(LOCK), value: 'open', pin: '0000' } });
             assert.equal(res.status, 400);
         });
 
         it('blocks the PIN after too many wrong tries, even for the right PIN', async () => {
             for (let i = 0; i < 5; i++) {
-                await call('POST', '/luna/api/set', { body: { key: key(LOCK), value: false, pin: '0000' } });
+                await call('POST', '/lena/api/set', { body: { key: key(LOCK), value: false, pin: '0000' } });
             }
-            const res = await call('POST', '/luna/api/set', { body: { key: key(LOCK), value: false, pin: '4711' } });
+            const res = await call('POST', '/lena/api/set', { body: { key: key(LOCK), value: false, pin: '4711' } });
             assert.equal(res.status, 429);
             assert.deepEqual(backend.sets, []);
         });
@@ -398,9 +398,9 @@ describe('GuestApi', () => {
             const share = makeShare();
             share.items = [{ id: LAMP, mode: 'write', pinHash }];
             api.setShares([share]);
-            const without = await call('POST', '/luna/api/set', { body: { key: key(LAMP), value: true } });
+            const without = await call('POST', '/lena/api/set', { body: { key: key(LAMP), value: true } });
             assert.deepEqual(without.body, { error: 'pin-required' });
-            const withPin = await call('POST', '/luna/api/set', { body: { key: key(LAMP), value: true, pin: '4711' } });
+            const withPin = await call('POST', '/lena/api/set', { body: { key: key(LAMP), value: true, pin: '4711' } });
             assert.equal(withPin.status, 200);
         });
     });
@@ -416,28 +416,28 @@ describe('GuestApi', () => {
         });
 
         it('wants a code for everything but the login', async () => {
-            const view = await call('GET', '/luna/api/view');
+            const view = await call('GET', '/lena/api/view');
             assert.equal(view.status, 401);
             assert.deepEqual(view.body, { error: 'code-required' });
             assert.equal(
-                (await call('POST', '/luna/api/set', { body: { key: itemKey('anna', LAMP), value: true } })).status,
+                (await call('POST', '/lena/api/set', { body: { key: itemKey('anna', LAMP), value: true } })).status,
                 401,
             );
-            assert.equal((await call('GET', '/luna/api/stream')).status, 401);
+            assert.equal((await call('GET', '/lena/api/stream')).status, 401);
         });
 
         it('opens with the right code only', async () => {
-            const wrong = await call('POST', '/luna/api/login', { body: { code: 'nope-nope' } });
+            const wrong = await call('POST', '/lena/api/login', { body: { code: 'nope-nope' } });
             assert.equal(wrong.status, 401);
             assert.deepEqual(wrong.body, { error: 'wrong-code' });
-            const right = await call('POST', '/luna/api/login', { body: { code: 'anna-code' } });
+            const right = await call('POST', '/lena/api/login', { body: { code: 'anna-code' } });
             assert.equal(right.status, 200);
-            const view = await call('GET', '/luna/api/view', { session: right.body.session });
+            const view = await call('GET', '/lena/api/view', { session: right.body.session });
             assert.equal(view.status, 200);
         });
 
         it('needs the secret of the link as well as the code', async () => {
-            const res = await call('POST', '/luna/api/login', {
+            const res = await call('POST', '/lena/api/login', {
                 token: buildToken('anna', createSecret()),
                 body: { code: 'anna-code' },
             });
@@ -446,7 +446,7 @@ describe('GuestApi', () => {
         });
 
         it('rejects a forged session and a session of another share', async () => {
-            const { body } = await call('POST', '/luna/api/login', { body: { code: 'anna-code' } });
+            const { body } = await call('POST', '/lena/api/login', { body: { code: 'anna-code' } });
             const parts = (body.session as string).split('.');
             const forged = [
                 `${parts[0]}.${parts[1]}.${Number(parts[2]) + 1000}.${parts[3]}`,
@@ -455,7 +455,7 @@ describe('GuestApi', () => {
                 '',
             ];
             for (const session of forged) {
-                assert.equal((await call('GET', '/luna/api/view', { session })).status, 401, session);
+                assert.equal((await call('GET', '/lena/api/view', { session })).status, 401, session);
             }
             const bobSecret = createSecret();
             api.setShares([
@@ -466,7 +466,7 @@ describe('GuestApi', () => {
                     codes: [{ id: 'c1', name: 'Bob', hash: codeHash }],
                 }),
             ]);
-            const res = await call('GET', '/luna/api/view', {
+            const res = await call('GET', '/lena/api/view', {
                 token: buildToken('bob', bobSecret),
                 session: body.session,
             });
@@ -474,22 +474,22 @@ describe('GuestApi', () => {
         });
 
         it('ends the session when the code is taken away', async () => {
-            const { body } = await call('POST', '/luna/api/login', { body: { code: 'anna-code' } });
+            const { body } = await call('POST', '/lena/api/login', { body: { code: 'anna-code' } });
             api.setShares([makeShare({ codes: [{ id: 'c2', name: 'Other', hash: codeHash }] })]);
-            assert.equal((await call('GET', '/luna/api/view', { session: body.session })).status, 401);
+            assert.equal((await call('GET', '/lena/api/view', { session: body.session })).status, 401);
         });
 
         it('blocks the login after too many wrong codes', async () => {
             for (let i = 0; i < 5; i++) {
-                await call('POST', '/luna/api/login', { body: { code: 'wrong-code' } });
+                await call('POST', '/lena/api/login', { body: { code: 'wrong-code' } });
             }
-            const res = await call('POST', '/luna/api/login', { body: { code: 'anna-code' } });
+            const res = await call('POST', '/lena/api/login', { body: { code: 'anna-code' } });
             assert.equal(res.status, 429);
         });
 
         it('says no code is needed for a share without codes', async () => {
             api.setShares([makeShare()]);
-            assert.equal((await call('POST', '/luna/api/login', { body: { code: 'whatever' } })).status, 400);
+            assert.equal((await call('POST', '/lena/api/login', { body: { code: 'whatever' } })).status, 400);
         });
     });
 
@@ -503,9 +503,9 @@ describe('GuestApi', () => {
             const abort = new AbortController();
             const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
             if (session) {
-                headers['X-Luna-Session'] = session;
+                headers['X-Lena-Session'] = session;
             }
-            const res = await fetch(`${base}/luna/api/stream`, { headers, signal: abort.signal });
+            const res = await fetch(`${base}/lena/api/stream`, { headers, signal: abort.signal });
             const reader = res.body?.getReader();
             const decoder = new TextDecoder();
             let buffer = '';

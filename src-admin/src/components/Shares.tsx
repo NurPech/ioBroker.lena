@@ -22,7 +22,7 @@ import ShareDialog, { type UiContext } from './ShareDialog';
 
 interface SharesProps {
     ui: UiContext;
-    /** The adapter instance, e.g. `luna.0` */
+    /** The adapter instance, e.g. `lena.0` */
     instance: string;
     /** `webInstance` of the settings: `web.0` or `*` */
     webInstance: string;
