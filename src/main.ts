@@ -39,7 +39,13 @@ class Lena extends utils.Adapter {
                     return normalizeShares(obj?.native?.shares);
                 },
                 save: async shares => {
-                    await this.extendObjectAsync('shares', { native: { shares } });
+                    // Not `extendObject()`: it merges lists by position, so a deleted share or a removed state would
+                    // stay in the stored list. The object is replaced as a whole, with everything else kept.
+                    const obj = await this.getObjectAsync('shares');
+                    if (obj?.type !== 'meta') {
+                        throw new Error('The object with the shares does not exist');
+                    }
+                    await this.setObjectAsync('shares', { ...obj, native: { ...obj.native, shares } });
                 },
                 getObject: async id => {
                     const obj = await this.getForeignObjectAsync(id);
