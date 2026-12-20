@@ -65,6 +65,12 @@
         "tier": 3,
         "nogit": true,
         "mode": "daemon",
+        "messagebox": true,
+        "supportedMessages": {
+            "help": true,
+            "custom": true,
+            "stateUsages": true
+        },
         "webExtension": "build/lib/web-extension.js",
         "type": "visualization",
         "compact": true,

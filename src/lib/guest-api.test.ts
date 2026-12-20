@@ -450,7 +450,7 @@ describe('GuestApi', () => {
             const parts = (body.session as string).split('.');
             const forged = [
                 `${parts[0]}.${parts[1]}.${Number(parts[2]) + 1000}.${parts[3]}`,
-                `${parts[0]}.${parts[1]}.${parts[2]}.${parts[3].replace(/.$/, 'A')}`,
+                `${parts[0]}.${parts[1]}.${parts[2]}.${`${parts[3][0] === 'A' ? 'B' : 'A'}${parts[3].substring(1)}`}`,
                 'x.y.z.w',
                 '',
             ];

@@ -5,18 +5,26 @@
 // The adapter-core module gives you access to the core ioBroker functions
 // you need to create an adapter
 import * as utils from '@iobroker/adapter-core';
+import { toObjectInfo } from './lib/backend';
+import { ShareService } from './lib/share-service';
+import { normalizeShares } from './lib/shares';
 
 /**
- * The adapter process of LUNA. The actual work is done by the web extension (`lib/web-extension.ts`), which is loaded
- * by the `web` adapter. This process stays running, so the admin can talk to it later and it can do housekeeping.
+ * The adapter process of LUNA. The guests are served by the web extension (`lib/web-extension.ts`), which is loaded
+ * by the `web` adapter. This process stays running and does the administration: the admin and scripts talk to it
+ * with messages to create, change and delete shares, see `lib/share-service.ts`.
  */
 class Luna extends utils.Adapter {
+    /** Created in `onReady()`, when the namespace is known */
+    private service: ShareService | undefined;
+
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
             ...options,
             name: 'luna',
         });
         this.on('ready', this.onReady.bind(this));
+        this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
 
@@ -24,6 +32,22 @@ class Luna extends utils.Adapter {
      * Is called when databases are connected and adapter received configuration.
      */
     private async onReady(): Promise<void> {
+        this.service = new ShareService(
+            {
+                read: async () => {
+                    const obj = await this.getObjectAsync('shares');
+                    return normalizeShares(obj?.native?.shares);
+                },
+                save: async shares => {
+                    await this.extendObjectAsync('shares', { native: { shares } });
+                },
+                getObject: async id => {
+                    const obj = await this.getForeignObjectAsync(id);
+                    return obj ? toObjectInfo(obj) : null;
+                },
+            },
+            this.namespace,
+        );
         // The shares live in an object of their own, not in `native`: saving the settings in the admin must never
         // overwrite them. The web extension reads and follows this object.
         await this.setObjectNotExistsAsync('shares', {
@@ -52,6 +76,30 @@ class Luna extends utils.Adapter {
     private onUnload(callback: () => void): void {
         // Nothing to clean up: timers started with this.setTimeout() are cleared by the adapter core
         callback();
+    }
+
+    /**
+     * A message from the admin, a script or another adapter. Every message with a callback gets an answer.
+     *
+     * @param obj The message
+     */
+    private onMessage(obj: ioBroker.Message): void {
+        if (typeof obj !== 'object' || !obj.command) {
+            return;
+        }
+        const respond = (answer: object): void => {
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, answer, obj.callback);
+            }
+        };
+        if (!this.service) {
+            respond({ error: 'The adapter is not ready yet, try again' });
+            return;
+        }
+        this.service.handle(obj.command, obj.message).then(respond, (err: unknown) => {
+            this.log.error(`Cannot answer ${obj.command}: ${err instanceof Error ? err.message : String(err)}`);
+            respond({ error: 'Internal error, see the log of the instance' });
+        });
     }
 }
 if (require.main !== module) {
