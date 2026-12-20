@@ -1,123 +1,123 @@
 {
-    "common": {
-        "name": "lena",
-        "version": "0.0.0",
-        "news": {
-            "0.0.0": {
-                "en": "initial release",
-                "de": "Erstveröffentlichung",
-                "ru": "Начальная версия",
-                "pt": "lançamento inicial",
-                "nl": "Eerste uitgave",
-                "fr": "Première version",
-                "it": "Versione iniziale",
-                "es": "Versión inicial",
-                "pl": "Pierwsze wydanie",
-                "uk": "Початкова версія",
-                "zh-cn": "首次出版"
-            }
-        },
-        "titleLang": {
-            "en": "Lightweight Ephemeral Named Access",
-            "de": "Leichtgewichtiger, flüchtiger benannter Zugriff",
-            "ru": "Лёгкий эфемерный именованный доступ",
-            "pt": "Acesso nomeado leve e efêmero",
-            "nl": "Lichtgewicht, tijdelijke toegang op naam",
-            "fr": "Accès nommé léger et éphémère",
-            "it": "Accesso denominato leggero ed effimero",
-            "es": "Acceso con nombre ligero y efímero",
-            "pl": "Lekki, tymczasowy dostęp nazwany",
-            "uk": "Легкий ефемерний іменований доступ",
-            "zh-cn": "轻量级临时命名访问"
-        },
-        "desc": {
-            "en": "LENA (Lightweight Ephemeral Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
-            "de": "LENA (Lightweight Ephemeral Named Access) ist eine leichte ioBroker-Weberweiterung zum Teilen von Whitelist-Status über ablaufende, widerrufbare Links – kein Benutzerkonto erforderlich.",
-            "ru": "LENA (Лёгкий эфемерный именованный доступ) — это легкое веб-расширение ioBroker, позволяющее делиться состояниями из белого списка через истекающие отзывные ссылки — учетная запись пользователя не требуется.",
-            "pt": "LENA (Lightweight Ephemeral Named Access) é uma extensão web leve do ioBroker para compartilhar estados da lista de permissões por meio de links expirados e revogáveis ​​– sem necessidade de conta de usuário.",
-            "nl": "LENA (Lightweight Ephemeral Named Access) is een lichtgewicht ioBroker-webextensie om statussen op de witte lijst te delen via verlopende, herroepbare links - geen gebruikersaccount vereist.",
-            "fr": "LENA (Lightweight Ephemeral Named Access) est une extension Web légère d'ioBroker permettant de partager des états sur liste blanche via des liens expirants et révocables - aucun compte utilisateur n'est requis.",
-            "it": "LENA (Lightweight Ephemeral Named Access) è un'estensione web leggera di ioBroker per condividere gli stati inseriti nella whitelist tramite collegamenti revocabili in scadenza, senza bisogno di un account utente.",
-            "es": "LENA (Acceso con nombre ligero y efímero) es una extensión web liviana de ioBroker para compartir estados incluidos en la lista blanca a través de enlaces revocables y que vencen; no se requiere una cuenta de usuario.",
-            "pl": "LENA (Lightweight Ephemeral Named Access) to lekkie rozszerzenie internetowe ioBroker umożliwiające udostępnianie stanów znajdujących się na białej liście za pośrednictwem wygasających, odwołalnych linków — nie jest wymagane konto użytkownika.",
-            "uk": "LENA (Легкий ефемерний іменований доступ) — це легке веб-розширення ioBroker для обміну станами з білого списку за допомогою посилань, термін дії яких закінчується, а обліковий запис користувача не потрібен.",
-            "zh-cn": "LENA（轻量级临时命名访问）是一个轻量级的 ioBroker Web 扩展，可通过过期、可撤销的链接共享白名单状态，无需用户帐户。"
-        },
-        "authors": [
-            "m1kad0 <leonie+iobroker@sgessinger.de>"
-        ],
-        "keywords": [
-            "security",
-            "guest access"
-        ],
-        "licenseInformation": {
-            "type": "free",
-            "license": "MIT"
-        },
-        "platform": "Javascript/Node.js",
-        "icon": "lena.png",
-        "enabled": true,
-        "extIcon": "https://raw.githubusercontent.com/NurPech/ioBroker.lena/main/admin/lena.png",
-        "readme": "https://github.com/NurPech/ioBroker.lena/blob/main/README.md",
-        "loglevel": "info",
-        "tier": 3,
-        "nogit": true,
-        "mode": "daemon",
-        "messagebox": true,
-        "supportedMessages": {
-            "help": true,
-            "custom": true,
-            "stateUsages": true
-        },
-        "webExtension": "build/lib/web-extension.js",
-        "type": "visualization",
-        "compact": true,
-        "connectionType": "local",
-        "dataSource": "push",
-        "supportCustoms": true,
-        "adminUI": {
-            "config": "materialize",
-            "custom": "json"
-        },
-        "eraseOnUpload": true,
-        "dependencies": [
-            {
-                "js-controller": ">=6.0.11"
-            }
-        ],
-        "globalDependencies": [
-            {
-                "admin": ">=7.6.20"
-            }
-        ]
+  "common": {
+    "name": "lena",
+    "version": "0.0.1",
+    "news": {
+      "0.0.1": {
+        "en": "initial release\nadmin: manage shares (create, change, switch off, new link, delete), link and QR code shown once, `publicUrl` setting",
+        "de": "erste Version\nAdmin: Shares verwalten (Link erstellen, ändern, abschalten, löschen), Link und QR Code einmalig, `publicURL`-Einstellung",
+        "ru": "первоначальный релиз\nadmin: управление ссылками (создание, изменение, отключение, создание новой ссылки, удаление), однократное отображение ссылки и QR-кода, настройка `publicUrl`",
+        "pt": "versão inicial\nadmin: gerencie compartilhamentos (crie, altere, apague), link e código QR exibidos uma vez, `publicUrl`",
+        "nl": "eerste uitgave\nadmin: shares beheren (aanmaken, wijzigen, uitschakelen, nieuwe link, verwijderen), link en QR-code worden één keer weergegeven, instelling `PublicURL`",
+        "fr": "sortie initiale\nadmin : gérer les partages (créer, modifier, désactiver, créer un lien, supprimer), affichage unique du lien et du code QR, réglage « PublicURL »",
+        "it": "prima versione\nadmin: gestisce le condivisioni (crea, modifica, disattiva, elimina), link e QR code, impostazione `PublicURL`",
+        "es": "versión inicial\nadmin: gestionar acciones (crear, cambiar, apagar, nuevo enlace, eliminar), enlace y código QR mostrados una vez, ajuste `PublicUrl`",
+        "pl": "wstępne wydanie\nadmin: zarządzanie udziałami (tworzenie, zmianę, wyłączanie, nowe łącze, usuwanie), link i kod QR wyświetlany raz, ustawienie `PublicURL`",
+        "uk": "первинний випуск\nadmin: керуйте спільними ресурсами (створення, зміна, вимкнення, нове посилання, видалення), посилання та QR-код показані один раз, налаштування `publicURL`",
+        "zh-cn": "初始版本\n管理员：管理共享（创建、更改、关闭、新链接、删除），链接和二维码仅显示一次，`publicURL`设置"
+      }
     },
-    "native": {
-        "webInstance": "*",
-        "publicUrl": ""
+    "titleLang": {
+      "en": "Lightweight Ephemeral Named Access",
+      "de": "Leichtgewichtiger, flüchtiger benannter Zugriff",
+      "ru": "Лёгкий эфемерный именованный доступ",
+      "pt": "Acesso nomeado leve e efêmero",
+      "nl": "Lichtgewicht, tijdelijke toegang op naam",
+      "fr": "Accès nommé léger et éphémère",
+      "it": "Accesso denominato leggero ed effimero",
+      "es": "Acceso con nombre ligero y efímero",
+      "pl": "Lekki, tymczasowy dostęp nazwany",
+      "uk": "Легкий ефемерний іменований доступ",
+      "zh-cn": "轻量级临时命名访问"
     },
-    "objects": [],
-    "instanceObjects": [
-        {
-            "_id": "info",
-            "type": "channel",
-            "common": {
-                "name": "Information"
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.extension",
-            "type": "state",
-            "common": {
-                "name": "If the instance runs as a part of a web instance",
-                "type": "boolean",
-                "role": "indicator",
-                "read": true,
-                "write": false,
-                "expert": true,
-                "def": false
-            },
-            "native": {}
-        }
+    "desc": {
+      "en": "LENA (Lightweight Ephemeral Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
+      "de": "LENA (Lightweight Ephemeral Named Access) ist eine leichte ioBroker-Weberweiterung zum Teilen von Whitelist-Status über ablaufende, widerrufbare Links – kein Benutzerkonto erforderlich.",
+      "ru": "LENA (Лёгкий эфемерный именованный доступ) — это легкое веб-расширение ioBroker, позволяющее делиться состояниями из белого списка через истекающие отзывные ссылки — учетная запись пользователя не требуется.",
+      "pt": "LENA (Lightweight Ephemeral Named Access) é uma extensão web leve do ioBroker para compartilhar estados da lista de permissões por meio de links expirados e revogáveis ​​– sem necessidade de conta de usuário.",
+      "nl": "LENA (Lightweight Ephemeral Named Access) is een lichtgewicht ioBroker-webextensie om statussen op de witte lijst te delen via verlopende, herroepbare links - geen gebruikersaccount vereist.",
+      "fr": "LENA (Lightweight Ephemeral Named Access) est une extension Web légère d'ioBroker permettant de partager des états sur liste blanche via des liens expirants et révocables - aucun compte utilisateur n'est requis.",
+      "it": "LENA (Lightweight Ephemeral Named Access) è un'estensione web leggera di ioBroker per condividere gli stati inseriti nella whitelist tramite collegamenti revocabili in scadenza, senza bisogno di un account utente.",
+      "es": "LENA (Acceso con nombre ligero y efímero) es una extensión web liviana de ioBroker para compartir estados incluidos en la lista blanca a través de enlaces revocables y que vencen; no se requiere una cuenta de usuario.",
+      "pl": "LENA (Lightweight Ephemeral Named Access) to lekkie rozszerzenie internetowe ioBroker umożliwiające udostępnianie stanów znajdujących się na białej liście za pośrednictwem wygasających, odwołalnych linków — nie jest wymagane konto użytkownika.",
+      "uk": "LENA (Легкий ефемерний іменований доступ) — це легке веб-розширення ioBroker для обміну станами з білого списку за допомогою посилань, термін дії яких закінчується, а обліковий запис користувача не потрібен.",
+      "zh-cn": "LENA（轻量级临时命名访问）是一个轻量级的 ioBroker Web 扩展，可通过过期、可撤销的链接共享白名单状态，无需用户帐户。"
+    },
+    "authors": [
+      "m1kad0 <leonie+iobroker@sgessinger.de>"
+    ],
+    "keywords": [
+      "security",
+      "guest access"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "lena.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/NurPech/ioBroker.lena/main/admin/lena.png",
+    "readme": "https://github.com/NurPech/ioBroker.lena/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "nogit": true,
+    "mode": "daemon",
+    "messagebox": true,
+    "supportedMessages": {
+      "help": true,
+      "custom": true,
+      "stateUsages": true
+    },
+    "webExtension": "build/lib/web-extension.js",
+    "type": "visualization",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "supportCustoms": true,
+    "adminUI": {
+      "config": "materialize",
+      "custom": "json"
+    },
+    "eraseOnUpload": true,
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
     ]
+  },
+  "native": {
+    "webInstance": "*",
+    "publicUrl": ""
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.extension",
+      "type": "state",
+      "common": {
+        "name": "If the instance runs as a part of a web instance",
+        "type": "boolean",
+        "role": "indicator",
+        "read": true,
+        "write": false,
+        "expert": true,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
 }
