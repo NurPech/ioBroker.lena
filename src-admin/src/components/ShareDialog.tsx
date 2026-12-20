@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type React from 'react';
 import {
     Alert,
@@ -70,6 +70,41 @@ function toLocalInput(ms: number): string {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** What the dialog knows about a state, to show the right fields */
+interface StateMeta {
+    /** `common.type` of the state */
+    type: ioBroker.CommonType | undefined;
+    /** `common.unit`, empty if none */
+    unit: string;
+    /** Name of the state in the language of the admin, empty if none */
+    name: string;
+}
+
+/**
+ * Takes what the dialog needs from the object of a state
+ *
+ * @param obj The object
+ * @param lang Language of the admin
+ */
+function toMeta(obj: ioBroker.StateObject, lang: ioBroker.Languages): StateMeta {
+    const name = obj.common.name;
+    return {
+        type: obj.common.type,
+        unit: obj.common.unit ?? '',
+        name: typeof name === 'string' ? name : (name?.[lang] ?? name?.en ?? ''),
+    };
+}
+
+/**
+ * Limits only make sense for numbers. A state that is not known (not loaded yet, or it does not exist) keeps what
+ * the share has, so nothing is dropped silently.
+ *
+ * @param meta What is known about the state, `undefined` if it is not loaded yet, `null` if it does not exist
+ */
+function allowsLimits(meta: StateMeta | null | undefined): boolean {
+    return !meta || meta.type === 'number';
+}
+
 function toDrafts(share: ShareSummary | null): ItemDraft[] {
     return (share?.items ?? []).map(i => ({
         id: i.id,
@@ -96,6 +131,26 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
     const [pickId, setPickId] = useState(false);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    /** Per state ID: what is known about it; `null` = the state does not exist; missing = not loaded yet */
+    const [metas, setMetas] = useState<Record<string, StateMeta | null>>({});
+    const { socket, lang } = props.ui;
+
+    useEffect(() => {
+        const missing = items.map(i => i.id).filter(id => !(id in metas));
+        if (!missing.length) {
+            return;
+        }
+        void Promise.all(
+            missing.map(async (id): Promise<[string, StateMeta | null]> => {
+                try {
+                    const obj = await socket.getObject(id);
+                    return [id, obj?.type === 'state' ? toMeta(obj, lang) : null];
+                } catch {
+                    return [id, null];
+                }
+            }),
+        ).then(entries => setMetas(old => ({ ...old, ...Object.fromEntries(entries) })));
+    }, [items, metas, socket, lang]);
 
     const changeItem = (index: number, patch: Partial<ItemDraft>): void =>
         setItems(list => list.map((item, i) => (i === index ? { ...item, ...patch } : item)));
@@ -119,7 +174,8 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                 ...(share ? { id: share.id } : {}),
                 name: name.trim(),
                 expiresAt,
-                items: itemsToMessage(items),
+                // limits of a state that is not a number would be rejected, and they have no meaning
+                items: itemsToMessage(items.map(i => (allowsLimits(metas[i.id]) ? i : { ...i, min: '', max: '' }))),
                 codes: codesToMessage(codes),
             };
             const answer = await props.ui.socket.sendTo<
@@ -185,83 +241,105 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                         {I18n.t('No states yet')}
                     </Typography>
                 ) : null}
-                {items.map((item, index) => (
-                    <Box
-                        key={item.id}
-                        sx={{
-                            display: 'flex',
-                            gap: 1,
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                            pb: 1,
-                        }}
-                    >
-                        <Typography
-                            sx={{ flex: '1 1 220px', wordBreak: 'break-all', fontSize: 13 }}
-                            title={item.id}
+                {items.map((item, index) => {
+                    const meta = metas[item.id];
+                    // a number shows its limits; others only while they still have a value that can be cleared
+                    const limits = meta ? meta.type === 'number' : item.min !== '' || item.max !== '';
+                    const unit = meta?.unit ? ` (${meta.unit})` : '';
+                    return (
+                        <Box
+                            key={item.id}
+                            sx={{
+                                display: 'flex',
+                                gap: 1,
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                borderBottom: '1px solid',
+                                borderColor: 'divider',
+                                pb: 1,
+                            }}
                         >
-                            {item.id}
-                        </Typography>
-                        <Select
-                            variant="standard"
-                            value={item.mode}
-                            onChange={e => changeItem(index, { mode: e.target.value })}
-                            sx={{ width: 120 }}
-                        >
-                            <MenuItem value="read">{I18n.t('Read only')}</MenuItem>
-                            <MenuItem value="write">{I18n.t('Control')}</MenuItem>
-                        </Select>
-                        <TextField
-                            variant="standard"
-                            label={I18n.t('Min')}
-                            value={item.min}
-                            onChange={e => changeItem(index, { min: e.target.value })}
-                            sx={{ width: 70 }}
-                        />
-                        <TextField
-                            variant="standard"
-                            label={I18n.t('Max')}
-                            value={item.max}
-                            onChange={e => changeItem(index, { max: e.target.value })}
-                            sx={{ width: 70 }}
-                        />
-                        {item.mode === 'write' ? (
-                            <>
-                                <TextField
-                                    variant="standard"
-                                    type="password"
-                                    label={item.hasPin && !item.removePin ? I18n.t('New PIN') : I18n.t('Action PIN')}
-                                    placeholder={item.hasPin && !item.removePin ? I18n.t('PIN is set') : ''}
-                                    value={item.newPin}
-                                    onChange={e => changeItem(index, { newPin: e.target.value })}
-                                    slotProps={{ htmlInput: { autoComplete: 'new-password' } }}
-                                    sx={{ width: 130 }}
-                                />
-                                {item.hasPin ? (
-                                    <FormControlLabel
-                                        control={
-                                            <Checkbox
-                                                size="small"
-                                                checked={item.removePin}
-                                                onChange={e => changeItem(index, { removePin: e.target.checked })}
-                                            />
-                                        }
-                                        label={I18n.t('Remove PIN')}
-                                    />
+                            <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
+                                <Typography
+                                    sx={{ wordBreak: 'break-all', fontSize: 13 }}
+                                    title={item.id}
+                                >
+                                    {item.id}
+                                </Typography>
+                                {meta?.name || meta === null ? (
+                                    <Typography
+                                        variant="caption"
+                                        color={meta === null ? 'error' : 'text.secondary'}
+                                    >
+                                        {meta === null ? I18n.t('This state does not exist') : meta.name}
+                                    </Typography>
                                 ) : null}
-                            </>
-                        ) : null}
-                        <IconButton
-                            size="small"
-                            onClick={() => setItems(list => list.filter((_, i) => i !== index))}
-                            title={I18n.t('Remove')}
-                        >
-                            <Delete />
-                        </IconButton>
-                    </Box>
-                ))}
+                            </Box>
+                            <Select
+                                variant="standard"
+                                value={item.mode}
+                                onChange={e => changeItem(index, { mode: e.target.value })}
+                                sx={{ width: 120 }}
+                            >
+                                <MenuItem value="read">{I18n.t('Read only')}</MenuItem>
+                                <MenuItem value="write">{I18n.t('Control')}</MenuItem>
+                            </Select>
+                            {limits ? (
+                                <>
+                                    <TextField
+                                        variant="standard"
+                                        label={`${I18n.t('Min')}${unit}`}
+                                        value={item.min}
+                                        onChange={e => changeItem(index, { min: e.target.value })}
+                                        sx={{ width: 90 }}
+                                    />
+                                    <TextField
+                                        variant="standard"
+                                        label={`${I18n.t('Max')}${unit}`}
+                                        value={item.max}
+                                        onChange={e => changeItem(index, { max: e.target.value })}
+                                        sx={{ width: 90 }}
+                                    />
+                                </>
+                            ) : null}
+                            {item.mode === 'write' ? (
+                                <>
+                                    <TextField
+                                        variant="standard"
+                                        type="password"
+                                        label={
+                                            item.hasPin && !item.removePin ? I18n.t('New PIN') : I18n.t('Action PIN')
+                                        }
+                                        placeholder={item.hasPin && !item.removePin ? I18n.t('PIN is set') : ''}
+                                        value={item.newPin}
+                                        onChange={e => changeItem(index, { newPin: e.target.value })}
+                                        slotProps={{ htmlInput: { autoComplete: 'new-password' } }}
+                                        sx={{ width: 130 }}
+                                    />
+                                    {item.hasPin ? (
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    size="small"
+                                                    checked={item.removePin}
+                                                    onChange={e => changeItem(index, { removePin: e.target.checked })}
+                                                />
+                                            }
+                                            label={I18n.t('Remove PIN')}
+                                        />
+                                    ) : null}
+                                </>
+                            ) : null}
+                            <IconButton
+                                size="small"
+                                onClick={() => setItems(list => list.filter((_, i) => i !== index))}
+                                title={I18n.t('Remove')}
+                            >
+                                <Delete />
+                            </IconButton>
+                        </Box>
+                    );
+                })}
                 <Box>
                     <Button
                         startIcon={<Add />}
