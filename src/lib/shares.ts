@@ -49,7 +49,7 @@ export function parseToken(token: unknown): { shareId: string; secret: string } 
 }
 
 /** Hash that is checked when the share does not exist, so the time does not show which IDs exist */
-const DUMMY_HASH = hashSecret('luna-dummy');
+const DUMMY_HASH = hashSecret('lena-dummy');
 
 /**
  * Finds the share a token belongs to. Returns `null` for an unknown share, a wrong secret, a revoked share and an

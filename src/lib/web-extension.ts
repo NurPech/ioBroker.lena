@@ -25,13 +25,13 @@ export interface PublicRoute {
 }
 
 /**
- * LUNA web extension. It is loaded by the `web` adapter (io-package.json: `common.webExtension`), not by the adapter
- * process of LUNA itself, and uses the adapter object, the server and the express app of the web instance.
+ * LENA web extension. It is loaded by the `web` adapter (io-package.json: `common.webExtension`), not by the adapter
+ * process of LENA itself, and uses the adapter object, the server and the express app of the web instance.
  *
- * The shares are kept in the object `<namespace>.shares` (`native.shares`), which the adapter process of LUNA
+ * The shares are kept in the object `<namespace>.shares` (`native.shares`), which the adapter process of LENA
  * maintains. The extension reads it at the start and follows its changes, so a revoked share stops working at once.
  */
-export default class LunaWebExtension {
+export default class LenaWebExtension {
     /** web reloads the extension in place when its settings change, see `unload()` */
     public readonly supportsHotReload = true;
 
@@ -45,8 +45,8 @@ export default class LunaWebExtension {
      * @param _server HTTP server of the web instance
      * @param webSettings Settings of the web instance
      * @param adapter The adapter object of the web instance
-     * @param instanceSettings Instance object of LUNA with `common` and `native`
-     * @param app Express app of the web instance, the routes of LUNA are added to it
+     * @param instanceSettings Instance object of LENA with `common` and `native`
+     * @param app Express app of the web instance, the routes of LENA are added to it
      */
     public constructor(
         _server: HttpServer | HttpsServer | Http2SecureServer,
@@ -55,7 +55,7 @@ export default class LunaWebExtension {
         instanceSettings: Pick<ioBroker.InstanceObject, '_id'> | null,
         app: Express,
     ) {
-        const namespace = instanceSettings ? instanceSettings._id.substring('system.adapter.'.length) : 'luna.0';
+        const namespace = instanceSettings ? instanceSettings._id.substring('system.adapter.'.length) : 'lena.0';
         this.sharesId = `${namespace}.shares`;
         this.backend = this.createBackend(adapter);
         this.api = new GuestApi({ backend: this.backend, namespace, language: webSettings.language });
@@ -67,9 +67,9 @@ export default class LunaWebExtension {
         });
 
         this.ready = this.loadShares().catch(err => {
-            this.backend.log.error(`LUNA cannot read the shares: ${err instanceof Error ? err.message : String(err)}`);
+            this.backend.log.error(`LENA cannot read the shares: ${err instanceof Error ? err.message : String(err)}`);
         });
-        this.backend.log.info(`LUNA web extension (${namespace}) loaded, the guest page is below ${PREFIX}/`);
+        this.backend.log.info(`LENA web extension (${namespace}) loaded, the guest page is below ${PREFIX}/`);
     }
 
     /**
@@ -81,7 +81,7 @@ export default class LunaWebExtension {
         return createAdapterBackend(adapter);
     }
 
-    /** Paths that web hands to LUNA without its own login: the guests have no account */
+    /** Paths that web hands to LENA without its own login: the guests have no account */
     public publicRoutes(): PublicRoute[] {
         return [{ path: PREFIX, handler: this.api.handle }];
     }
@@ -123,7 +123,7 @@ export default class LunaWebExtension {
     public unload(): Promise<void> {
         this.unloaded = true;
         this.api.unload();
-        this.backend.log.debug('LUNA web extension unloaded');
+        this.backend.log.debug('LENA web extension unloaded');
         return Promise.resolve();
     }
 
@@ -136,7 +136,7 @@ export default class LunaWebExtension {
     private applyShares(raw: unknown): void {
         const { shares, errors } = normalizeShares(raw);
         for (const error of errors) {
-            this.backend.log.warn(`LUNA ignores a share: ${error}`);
+            this.backend.log.warn(`LENA ignores a share: ${error}`);
         }
         this.api.setShares(shares);
     }

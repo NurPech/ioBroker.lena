@@ -1,7 +1,7 @@
 {
-    "luna adapter settings": "Настройки адаптера для luna",
+    "lena adapter settings": "Настройки адаптера для lena",
     "webInstance": "Веб-экземпляр",
-    "webInstanceHelp": "Веб-экземпляр, который предоставляет LUNA, например web.0. * означает все веб-экземпляры.",
+    "webInstanceHelp": "Веб-экземпляр, который предоставляет LENA, например web.0. * означает все веб-экземпляры.",
     "Action PIN": "PIN для действия",
     "Add login code": "Добавить код входа",
     "Add states": "Добавить состояния",

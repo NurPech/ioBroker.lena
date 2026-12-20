@@ -7,21 +7,21 @@ const open: Guardrails = { neverShare: false, requirePin: false };
 
 describe('parseGuardrails', () => {
     it('allows everything without custom data', () => {
-        assert.deepEqual(parseGuardrails(undefined, 'luna.0'), open);
-        assert.deepEqual(parseGuardrails({}, 'luna.0'), open);
-        assert.deepEqual(parseGuardrails({ 'history.0': { enabled: true } }, 'luna.0'), open);
+        assert.deepEqual(parseGuardrails(undefined, 'lena.0'), open);
+        assert.deepEqual(parseGuardrails({}, 'lena.0'), open);
+        assert.deepEqual(parseGuardrails({ 'history.0': { enabled: true } }, 'lena.0'), open);
     });
 
     it('reads the limits of the own instance only', () => {
         const custom = {
-            'luna.0': { neverShare: false, min: 16, max: 26, requirePin: true },
-            'luna.1': { neverShare: true },
+            'lena.0': { neverShare: false, min: 16, max: 26, requirePin: true },
+            'lena.1': { neverShare: true },
         };
-        assert.deepEqual(parseGuardrails(custom, 'luna.0'), { neverShare: false, requirePin: true, min: 16, max: 26 });
+        assert.deepEqual(parseGuardrails(custom, 'lena.0'), { neverShare: false, requirePin: true, min: 16, max: 26 });
     });
 
     it('treats empty limits from the admin as not set', () => {
-        assert.deepEqual(parseGuardrails({ 'luna.0': { min: '', max: null } }, 'luna.0'), open);
+        assert.deepEqual(parseGuardrails({ 'lena.0': { min: '', max: null } }, 'lena.0'), open);
     });
 
     it('does not share a state whose limits are broken', () => {
@@ -34,7 +34,7 @@ describe('parseGuardrails', () => {
             { max: Infinity },
             { requirePin: 1 },
         ]) {
-            assert.equal(parseGuardrails({ 'luna.0': broken }, 'luna.0').neverShare, true, JSON.stringify(broken));
+            assert.equal(parseGuardrails({ 'lena.0': broken }, 'lena.0').neverShare, true, JSON.stringify(broken));
         }
     });
 });

@@ -16,7 +16,7 @@ export type HttpRequest = IncomingMessage & { originalUrl?: string };
 export type Next = (err?: unknown) => void;
 
 /** Everything of the guest side is below this path */
-export const PREFIX = '/luna';
+export const PREFIX = '/lena';
 
 const MAX_BODY_BYTES = 4096;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -77,7 +77,7 @@ interface Stream {
 export interface GuestApiOptions {
     /** Access to ioBroker */
     backend: Backend;
-    /** Namespace of the LUNA instance, e.g. `luna.0`, the key of the guardrails in `common.custom` */
+    /** Namespace of the LENA instance, e.g. `lena.0`, the key of the guardrails in `common.custom` */
     namespace: string;
     /** Language for names that exist in several languages */
     language?: string;
@@ -113,7 +113,7 @@ function displayName(name: unknown, language: string, fallbackId: string): strin
 }
 
 /**
- * The guest side of LUNA: serves the guest page and answers its requests. It is plain node code, so it can be tested
+ * The guest side of LENA: serves the guest page and answers its requests. It is plain node code, so it can be tested
  * with a real HTTP server and a fake backend.
  */
 export class GuestApi {
@@ -200,7 +200,7 @@ export class GuestApi {
     }
 
     /**
-     * Answers a request below `/luna`, hands everything else back
+     * Answers a request below `/lena`, hands everything else back
      *
      * @param req The request
      * @param res The response
@@ -223,7 +223,7 @@ export class GuestApi {
         try {
             if (rest === '') {
                 res.statusCode = 302;
-                res.setHeader('Location', 'luna/');
+                res.setHeader('Location', 'lena/');
                 res.end();
             } else if (rest.startsWith('/api/')) {
                 await this.handleApi(rest.substring('/api/'.length), req, res);
@@ -393,7 +393,7 @@ export class GuestApi {
         if (!needSession || share.codes.length === 0) {
             return { share, codeId: undefined };
         }
-        const codeId = this.checkSession(share, req.headers['x-luna-session']);
+        const codeId = this.checkSession(share, req.headers['x-lena-session']);
         if (codeId === undefined) {
             this.sendJson(res, 401, { error: 'code-required' });
             return null;

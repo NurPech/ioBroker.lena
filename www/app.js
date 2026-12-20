@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Guest page of LUNA. No framework and no inline code, so the strict content security policy of the server holds.
+ * Guest page of LENA. No framework and no inline code, so the strict content security policy of the server holds.
  * All texts are put into the page with textContent, never as HTML.
  */
 (() => {
@@ -70,14 +70,14 @@
 
     // The secret of the link is in the part after the "#". Browsers never send it to a server.
     // It is moved into the session of this tab and removed from the address bar.
-    let token = storage.getItem('luna.token');
+    let token = storage.getItem('lena.token');
     if (location.hash.length > 1) {
         token = location.hash.substring(1);
-        storage.setItem('luna.token', token);
-        storage.removeItem('luna.session');
+        storage.setItem('lena.token', token);
+        storage.removeItem('lena.session');
         history.replaceState(null, '', location.pathname + location.search);
     }
-    let session = storage.getItem('luna.session');
+    let session = storage.getItem('lena.session');
 
     let items = new Map();
     let streamAbort = null;
@@ -104,7 +104,7 @@
     async function api(path, options = {}) {
         const headers = { Authorization: `Bearer ${token}` };
         if (session) {
-            headers['X-Luna-Session'] = session;
+            headers['X-Lena-Session'] = session;
         }
         if (options.body) {
             headers['Content-Type'] = 'application/json';
@@ -157,7 +157,7 @@
                 const result = await api('login', { method: 'POST', body: { code: input.value } });
                 if (result.status === 200 && result.data && result.data.session) {
                     session = result.data.session;
-                    storage.setItem('luna.session', session);
+                    storage.setItem('lena.session', session);
                     await start();
                     return;
                 }
@@ -379,7 +379,7 @@
                 openStream();
             } else if (result.status === 401 && result.data?.error === 'code-required') {
                 session = null;
-                storage.removeItem('luna.session');
+                storage.removeItem('lena.session');
                 showLogin();
             } else if (result.status === 429) {
                 showMessage(t('tooMany'), true);
@@ -444,7 +444,7 @@
             try {
                 const headers = { Authorization: `Bearer ${token}` };
                 if (session) {
-                    headers['X-Luna-Session'] = session;
+                    headers['X-Lena-Session'] = session;
                 }
                 const response = await fetch('api/stream', { headers, cache: 'no-store', referrerPolicy: 'no-referrer', signal: abort.signal });
                 if (response.status === 401) {

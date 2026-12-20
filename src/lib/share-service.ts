@@ -47,7 +47,7 @@ export class ShareService {
 
     /**
      * @param store Where the shares are kept
-     * @param namespace Namespace of the LUNA instance, e.g. `luna.0`
+     * @param namespace Namespace of the LENA instance, e.g. `lena.0`
      * @param now Clock, for the tests
      */
     public constructor(store: ShareStore, namespace: string, now: () => number = Date.now) {

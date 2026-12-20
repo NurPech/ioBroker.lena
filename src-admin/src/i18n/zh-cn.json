@@ -1,7 +1,7 @@
 {
-    "luna adapter settings": "luna的适配器设置",
+    "lena adapter settings": "lena的适配器设置",
     "webInstance": "Web 实例",
-    "webInstanceHelp": "提供 LUNA 的 Web 实例，例如 web.0。使用 * 表示所有 Web 实例。",
+    "webInstanceHelp": "提供 LENA 的 Web 实例，例如 web.0。使用 * 表示所有 Web 实例。",
     "Action PIN": "操作 PIN",
     "Add login code": "添加登录码",
     "Add states": "添加状态",

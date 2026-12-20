@@ -36,7 +36,7 @@ function isFiniteNumber(value: unknown): value is number {
  * "never share", because a broken limit must not open anything.
  *
  * @param custom The `common.custom` of the state object
- * @param namespace The namespace of the LUNA instance, e.g. `luna.0`
+ * @param namespace The namespace of the LENA instance, e.g. `lena.0`
  */
 export function parseGuardrails(custom: unknown, namespace: string): Guardrails {
     const none: Guardrails = { neverShare: false, requirePin: false };

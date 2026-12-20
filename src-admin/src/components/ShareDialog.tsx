@@ -40,7 +40,7 @@ export interface UiContext {
 
 interface ShareDialogProps {
     ui: UiContext;
-    /** The adapter instance, e.g. `luna.0` */
+    /** The adapter instance, e.g. `lena.0` */
     instance: string;
     /** The share to change, `null` for a new one */
     share: ShareSummary | null;
@@ -338,7 +338,7 @@ export default function ShareDialog(props: ShareDialogProps): React.JSX.Element 
                     themeName={props.ui.themeName}
                     themeType={props.ui.themeType}
                     lang={props.ui.lang}
-                    dialogName="luna"
+                    dialogName="lena"
                     multiSelect
                     title={I18n.t('Choose the states to share')}
                     selected={items.map(i => i.id)}

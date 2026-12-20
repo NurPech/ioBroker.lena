@@ -1,13 +1,13 @@
 {
-  "name": "iobroker.luna",
+  "name": "iobroker.lena",
   "version": "0.0.1",
-  "description": "LUNA (Limited Untrusted Named Access) is a lightweight ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
+  "description": "LENA (Lightweight Ephemeral Named Access) is an ioBroker web extension to share whitelisted states via expiring, revocable links—no user account required.",
   "author": {
     "name": "m1kad0",
     "email": "leonie+iobroker@sgessinger.de"
   },
   "contributors": [],
-  "homepage": "https://github.com/NurPech/ioBroker.luna",
+  "homepage": "https://github.com/NurPech/ioBroker.lena",
   "license": "MIT",
   "keywords": [
     "ioBroker",
@@ -17,7 +17,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/NurPech/ioBroker.luna.git"
+    "url": "https://github.com/NurPech/ioBroker.lena.git"
   },
   "engines": {
     "node": ">= 22"
@@ -76,7 +76,7 @@
     "dev-server": "dev-server"
   },
   "bugs": {
-    "url": "https://github.com/NurPech/ioBroker.luna/issues"
+    "url": "https://github.com/NurPech/ioBroker.lena/issues"
   },
   "readmeFilename": "README.md"
 }

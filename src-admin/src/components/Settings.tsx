@@ -13,7 +13,7 @@ interface SettingsProps {
     onChange: (attr: string, value: any) => void;
     /** Connection and theme for the shares */
     ui: UiContext;
-    /** This instance, e.g. `luna.0` */
+    /** This instance, e.g. `lena.0` */
     instance: string;
 }
 

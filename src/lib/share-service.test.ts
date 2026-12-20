@@ -15,8 +15,8 @@ class MemoryStore implements ShareStore {
     public readDelayMs = 0;
     public readonly objects: Record<string, ObjectInfo> = {
         'a.thermo': { type: 'state', common: { type: 'number' }, native: {} },
-        'a.alarm': { type: 'state', common: { custom: { 'luna.0': { neverShare: true } } }, native: {} },
-        'a.lock': { type: 'state', common: { custom: { 'luna.0': { requirePin: true } } }, native: {} },
+        'a.alarm': { type: 'state', common: { custom: { 'lena.0': { neverShare: true } } }, native: {} },
+        'a.lock': { type: 'state', common: { custom: { 'lena.0': { requirePin: true } } }, native: {} },
     };
 
     public async read(): Promise<ReturnType<typeof normalizeShares>> {
@@ -44,12 +44,12 @@ describe('ShareService', () => {
 
     beforeEach(() => {
         store = new MemoryStore();
-        service = new ShareService(store, 'luna.0', () => NOW);
+        service = new ShareService(store, 'lena.0', () => NOW);
     });
 
     it('answers help with the commands, and refuses unknown commands', async () => {
         const help = await ask('help');
-        assert.match(help.help, /ioBroker\.luna/);
+        assert.match(help.help, /ioBroker\.lena/);
         assert.ok(
             help.commands.some((c: { command: string; write: boolean }) => c.command === 'createShare' && c.write),
         );

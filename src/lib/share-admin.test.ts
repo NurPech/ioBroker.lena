@@ -276,8 +276,8 @@ describe('summarize', () => {
 describe('checkItems', () => {
     const objects: Record<string, ObjectInfo> = {
         'ok.state': { type: 'state', common: {}, native: {} },
-        'secret.state': { type: 'state', common: { custom: { 'luna.0': { neverShare: true } } }, native: {} },
-        'lock.state': { type: 'state', common: { custom: { 'luna.0': { requirePin: true } } }, native: {} },
+        'secret.state': { type: 'state', common: { custom: { 'lena.0': { neverShare: true } } }, native: {} },
+        'lock.state': { type: 'state', common: { custom: { 'lena.0': { requirePin: true } } }, native: {} },
         'a.channel': { type: 'channel', common: {}, native: {} },
     };
     const get = (id: string): Promise<ObjectInfo | null> => Promise.resolve(objects[id] ?? null);
@@ -289,7 +289,7 @@ describe('checkItems', () => {
             { id: 'lock.state2', mode: 'read' as const },
         ];
         objects['lock.state2'] = objects['lock.state'];
-        assert.deepEqual(await checkItems(items, 'luna.0', get), []);
+        assert.deepEqual(await checkItems(items, 'lena.0', get), []);
     });
 
     it('names every state that is a problem', async () => {
@@ -300,7 +300,7 @@ describe('checkItems', () => {
                 { id: 'secret.state', mode: 'read' },
                 { id: 'lock.state', mode: 'write' },
             ],
-            'luna.0',
+            'lena.0',
             get,
         );
         assert.equal(problems.length, 4);
@@ -309,7 +309,7 @@ describe('checkItems', () => {
     });
 
     it('does not ask for a PIN on a state that is only read', async () => {
-        assert.deepEqual(await checkItems([{ id: 'lock.state', mode: 'read' }], 'luna.0', get), []);
+        assert.deepEqual(await checkItems([{ id: 'lock.state', mode: 'read' }], 'lena.0', get), []);
     });
 });
 
@@ -321,7 +321,7 @@ describe('usagesOf', () => {
                 { id: 'c.d', mode: 'read' },
             ],
         });
-        const all = usagesOf([share], {}, 'luna.0', NOW + 1);
+        const all = usagesOf([share], {}, 'lena.0', NOW + 1);
         assert.deepEqual(
             all.usages.map(u => [u.id, u.access, u.active]),
             [
@@ -331,12 +331,12 @@ describe('usagesOf', () => {
         );
         assert.deepEqual(all.usages[0].where, ['Share "Guests in July"']);
         assert.deepEqual(
-            usagesOf([share], { ids: ['c.d'] }, 'luna.0', NOW + 1).usages.map(u => u.id),
+            usagesOf([share], { ids: ['c.d'] }, 'lena.0', NOW + 1).usages.map(u => u.id),
             ['c.d'],
         );
-        assert.deepEqual(usagesOf([share], { lang: 'de' }, 'luna.0', NOW + 1).usages[0].where, [
+        assert.deepEqual(usagesOf([share], { lang: 'de' }, 'lena.0', NOW + 1).usages[0].where, [
             'Freigabe "Guests in July"',
         ]);
-        assert.equal(usagesOf([share], {}, 'luna.0', NOW + 2 * HOUR).usages[0].active, false);
+        assert.equal(usagesOf([share], {}, 'lena.0', NOW + 2 * HOUR).usages[0].active, false);
     });
 });
