@@ -47,10 +47,8 @@
             "m1kad0 <leonie+iobroker@sgessinger.de>"
         ],
         "keywords": [
-            "ioBroker",
             "security",
-            "guest access",
-            "smarthome"
+            "guest access"
         ],
         "licenseInformation": {
             "type": "free",
