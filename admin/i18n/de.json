@@ -1,0 +1,10 @@
+{
+    "Never share this state": "Diesen State nie teilen",
+    "Guests can never see or change this state, whatever a share says.": "Gäste können diesen State nie sehen oder ändern, egal was eine Freigabe sagt.",
+    "Every change needs an action PIN": "Jede Änderung braucht eine Aktions-PIN",
+    "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.": "Eine Freigabe muss für diesen State eine PIN setzen, sonst wird er nicht angezeigt. Gedacht für Schlösser und Ähnliches.",
+    "Lowest value a guest may set": "Niedrigster Wert, den ein Gast setzen darf",
+    "No share can go below this value.": "Keine Freigabe kann unter diesen Wert gehen.",
+    "Highest value a guest may set": "Höchster Wert, den ein Gast setzen darf",
+    "No share can go above this value.": "Keine Freigabe kann über diesen Wert gehen."
+}

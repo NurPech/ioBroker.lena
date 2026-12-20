@@ -1,0 +1,10 @@
+{
+    "Never share this state": "Nunca compartilhar este estado",
+    "Guests can never see or change this state, whatever a share says.": "Os convidados nunca podem ver ou alterar este estado, seja o que for que um compartilhamento diga.",
+    "Every change needs an action PIN": "Cada alteração precisa de um PIN de ação",
+    "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.": "Um compartilhamento deve definir um PIN para este estado, caso contrário o estado não é exibido. Use para fechaduras e similares.",
+    "Lowest value a guest may set": "Menor valor que um convidado pode definir",
+    "No share can go below this value.": "Nenhum compartilhamento pode ficar abaixo deste valor.",
+    "Highest value a guest may set": "Maior valor que um convidado pode definir",
+    "No share can go above this value.": "Nenhum compartilhamento pode ultrapassar este valor."
+}

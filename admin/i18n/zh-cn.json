@@ -1,0 +1,10 @@
+{
+    "Never share this state": "永不共享此状态",
+    "Guests can never see or change this state, whatever a share says.": "无论共享如何设置，访客永远无法查看或更改此状态。",
+    "Every change needs an action PIN": "每次更改都需要操作 PIN",
+    "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.": "共享必须为此状态设置 PIN，否则不会显示该状态。适用于门锁等设备。",
+    "Lowest value a guest may set": "访客可设置的最低值",
+    "No share can go below this value.": "任何共享都不能低于此值。",
+    "Highest value a guest may set": "访客可设置的最高值",
+    "No share can go above this value.": "任何共享都不能高于此值。"
+}

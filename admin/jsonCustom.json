@@ -1,0 +1,53 @@
+{
+    "i18n": true,
+    "type": "panel",
+    "items": {
+        "neverShare": {
+            "type": "checkbox",
+            "label": "Never share this state",
+            "help": "Guests can never see or change this state, whatever a share says.",
+            "default": false,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "requirePin": {
+            "type": "checkbox",
+            "label": "Every change needs an action PIN",
+            "help": "A share must set a PIN for this state, otherwise the state is not shown. Use it for locks and similar.",
+            "default": false,
+            "hidden": "data.neverShare",
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12
+        },
+        "min": {
+            "type": "number",
+            "label": "Lowest value a guest may set",
+            "help": "No share can go below this value.",
+            "hidden": "data.neverShare || customObj.common.type !== 'number'",
+            "newLine": true,
+            "xs": 12,
+            "sm": 6,
+            "md": 6,
+            "lg": 6,
+            "xl": 6
+        },
+        "max": {
+            "type": "number",
+            "label": "Highest value a guest may set",
+            "help": "No share can go above this value.",
+            "hidden": "data.neverShare || customObj.common.type !== 'number'",
+            "xs": 12,
+            "sm": 6,
+            "md": 6,
+            "lg": 6,
+            "xl": 6
+        }
+    }
+}

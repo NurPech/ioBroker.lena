@@ -76,8 +76,10 @@
         "compact": true,
         "connectionType": "local",
         "dataSource": "push",
+        "supportCustoms": true,
         "adminUI": {
-            "config": "materialize"
+            "config": "materialize",
+            "custom": "json"
         },
         "eraseOnUpload": true,
         "dependencies": [
