@@ -96,6 +96,9 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (m1kad0) the adapter title is `LENA` in all languages, the descriptions keep "Lightweight Ephemeral Named Access" as the English name of the acronym
+
 ### 0.0.2 (2026-12-20)
 * (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap
 
