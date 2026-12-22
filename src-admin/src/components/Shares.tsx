@@ -13,7 +13,7 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
-import { Add, Autorenew, Block, Delete, Edit, Refresh, Replay } from '@mui/icons-material';
+import { Add, Autorenew, Block, Delete, Edit, History, Refresh, Replay } from '@mui/icons-material';
 import { DialogConfirm, I18n } from '@iobroker/gui-components';
 
 import { buildLink, isError, type ErrorAnswer, type ListAnswer, type ShareSummary } from './api';
@@ -28,6 +28,8 @@ interface SharesProps {
     webInstance: string;
     /** Address guests use, from the settings; empty = work it out from the web instance */
     publicUrl: string;
+    /** Opens the log, filtered by a share */
+    onShowLog: (shareId: string) => void;
 }
 
 interface Shown {
@@ -216,6 +218,13 @@ export default function Shares(props: SharesProps): React.JSX.Element {
                                     align="right"
                                     sx={{ whiteSpace: 'nowrap' }}
                                 >
+                                    <IconButton
+                                        size="small"
+                                        title={I18n.t('Log')}
+                                        onClick={() => props.onShowLog(share.id)}
+                                    >
+                                        <History />
+                                    </IconButton>
                                     <IconButton
                                         size="small"
                                         title={I18n.t('Edit')}

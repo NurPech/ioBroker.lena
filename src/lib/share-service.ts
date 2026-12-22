@@ -1,3 +1,4 @@
+import type { LogEntry } from './audit-log';
 import type { ObjectInfo } from './backend';
 import { COMMANDS, HELP } from './help';
 import {
@@ -28,6 +29,14 @@ export interface ShareStore {
      * @param id ID of the object
      */
     getObject(id: string): Promise<ObjectInfo | null>;
+    /** Reads the log, the newest entry first */
+    getLog(): Promise<LogEntry[]>;
+    /**
+     * Forgets the log of a share
+     *
+     * @param shareId The share
+     */
+    removeLog(shareId: string): Promise<void>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -80,6 +89,13 @@ export class ShareService {
                 const lang = typeof message.lang === 'string' ? message.lang : undefined;
                 return usagesOf(shares, { ids, lang }, this.namespace, this.now());
             }
+            case 'getLog': {
+                const { shares } = await this.store.read();
+                const names = new Map(shares.map(share => [share.id, share.name]));
+                const id = typeof message.id === 'string' ? message.id : '';
+                const entries = (await this.store.getLog()).filter(e => !id || e.shareId === id);
+                return { entries: entries.map(e => (e.shareId ? { ...e, share: names.get(e.shareId) } : e)) };
+            }
             case 'createShare':
                 return this.change(async shares => {
                     const result = await createShare(shares, message, this.now());
@@ -100,11 +116,13 @@ export class ShareService {
                 });
             case 'deleteShare':
                 return this.change(async shares => {
-                    const result = deleteShare(shares, typeof message.id === 'string' ? message.id : '');
+                    const id = typeof message.id === 'string' ? message.id : '';
+                    const result = deleteShare(shares, id);
                     if ('error' in result) {
                         return result;
                     }
                     await this.store.save(result.shares);
+                    await this.store.removeLog(id);
                     return { ok: true };
                 });
             default:

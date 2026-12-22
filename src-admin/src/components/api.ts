@@ -40,6 +40,28 @@ export interface ListAnswer {
     problems: string[];
 }
 
+/** Answer of `getLog` */
+export interface LogAnswer {
+    entries: LogEntry[];
+}
+
+/** One line of the log */
+export interface LogEntry {
+    ts: number;
+    event: 'set' | 'refused' | 'wrong-code' | 'wrong-pin' | 'blocked' | 'bad-link';
+    ip: string;
+    shareId?: string;
+    /** Name of the share */
+    share?: string;
+    code?: string;
+    stateId?: string;
+    name?: string;
+    from?: string;
+    value?: string;
+    reason?: string;
+    count?: number;
+}
+
 /** Every command can answer with an error */
 export interface ErrorAnswer {
     error: string;

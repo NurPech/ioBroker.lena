@@ -89,6 +89,7 @@ describe('LenaWebExtension', () => {
             clearTimeout: t => clearTimeout(t as NodeJS.Timeout),
             setInterval: (cb, ms) => setInterval(cb, ms),
             clearInterval: t => clearInterval(t as NodeJS.Timeout),
+            report: () => undefined,
         };
     });
 
