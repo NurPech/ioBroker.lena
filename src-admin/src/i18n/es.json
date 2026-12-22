@@ -57,6 +57,8 @@
     "lena adapter settings": "Ajustes del adaptador para lena",
     "publicUrl": "Dirección pública",
     "publicUrlHelp": "Dirección con la que los invitados llegan a la instancia web, p. ej. https://home.example.org. Se usa para enlaces y códigos QR. Vacío: se deduce de la instancia web.",
+    "trustedProxies": "Proxies de confianza",
+    "trustedProxiesHelp": "Direcciones IP o redes de su proxy inverso o túnel, separadas por comas, p. ej. 127.0.0.1, 10.0.0.0/24. Solo desde ellos se usa la dirección del invitado en X-Forwarded-For. Vacío: sin proxy.",
     "revoked": "revocado",
     "webInstance": "Instancia web",
     "webInstanceHelp": "Instancia web que sirve LENA, p. ej. web.0. Usa * para todas las instancias web."

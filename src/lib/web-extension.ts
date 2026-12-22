@@ -52,16 +52,21 @@ export default class LenaWebExtension {
         _server: HttpServer | HttpsServer | Http2SecureServer,
         webSettings: WebSettings,
         adapter: ioBroker.Adapter,
-        instanceSettings: Pick<ioBroker.InstanceObject, '_id'> | null,
+        instanceSettings: (Pick<ioBroker.InstanceObject, '_id'> & { native?: Partial<ioBroker.AdapterConfig> }) | null,
         app: Express,
     ) {
         const namespace = instanceSettings ? instanceSettings._id.substring('system.adapter.'.length) : 'lena.0';
         this.sharesId = `${namespace}.shares`;
         this.backend = this.createBackend(adapter);
-        this.api = new GuestApi({ backend: this.backend, namespace, language: webSettings.language });
+        this.api = new GuestApi({
+            backend: this.backend,
+            namespace,
+            language: webSettings.language,
+            trustedProxies: instanceSettings?.native?.trustedProxies,
+        });
 
         // Without the public path, web lets only logged in users through when its authentication is on.
-        // The route on the app is for a web that is too old to know public paths.
+        // The route on the app answers when web has no authentication; with it, the public path is needed (web >= 9.3.0).
         app.use(PREFIX, (req, res, next) => {
             void this.api.handle(req, res, next);
         });

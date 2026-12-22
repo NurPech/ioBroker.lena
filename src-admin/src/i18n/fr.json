@@ -57,6 +57,8 @@
     "lena adapter settings": "Paramètres d'adaptateur pour lena",
     "publicUrl": "Adresse publique",
     "publicUrlHelp": "Adresse par laquelle les invités joignent l'instance web, p. ex. https://home.example.org. Utilisée pour les liens et les codes QR. Vide : déduite de l'instance web.",
+    "trustedProxies": "Proxys de confiance",
+    "trustedProxiesHelp": "Adresses IP ou réseaux de votre proxy inverse ou tunnel, séparés par des virgules, p. ex. 127.0.0.1, 10.0.0.0/24. L’adresse de l’invité dans X-Forwarded-For n’est utilisée que s’ils l’envoient. Vide : aucun proxy.",
     "revoked": "révoqué",
     "webInstance": "Instance web",
     "webInstanceHelp": "Instance web qui sert LENA, p. ex. web.0. Utilisez * pour toutes les instances web."

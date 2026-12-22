@@ -101,12 +101,16 @@
     "globalDependencies": [
       {
         "admin": ">=7.6.20"
+      },
+      {
+        "web": ">=9.3.0"
       }
     ]
   },
   "native": {
     "webInstance": "*",
-    "publicUrl": ""
+    "publicUrl": "",
+    "trustedProxies": ""
   },
   "objects": [],
   "instanceObjects": [
