@@ -87,7 +87,7 @@ refused attempts (wrong code or PIN, a value that is not allowed, too many attem
 code. Codes and PINs are never logged. Wrong links belong to no share, they are only counted.
 
 The address of a guest is cut down: in a network of the ioBroker server its mask is used, otherwise the last two octets
-(IPv4) or the last four blocks (IPv6) are zero. The log is the file `log.json` in `lena.<n>.log` of the ioBroker file
+(IPv4) or the last five blocks (IPv6) are zero. The log is the file `log.json` in `lena.<n>.log` of the ioBroker file
 storage. Deleting a share deletes its log.
 
 ## Security

@@ -8,10 +8,10 @@ describe('censored IP', () => {
         { address: 'fd00:1:2:3::10', prefix: 48 },
     ];
 
-    it('zeroes the last two octets or the last four blocks of a foreign address', () => {
+    it('zeroes the last two octets or the last five blocks of a foreign address', () => {
         assert.equal(censorIp('198.51.100.23', networks), '198.51.0.0/16');
-        assert.equal(censorIp('2001:db8:1:2:3:4:5:6', networks), '2001:db8:1:2::/64');
-        assert.equal(censorIp('2001:db8::1', []), '2001:db8::/64');
+        assert.equal(censorIp('2001:db8:1:2:3:4:5:6', networks), '2001:db8:1::/48');
+        assert.equal(censorIp('2001:db8::1', []), '2001:db8::/48');
     });
 
     it('takes the mask of an own network, but never keeps a single host', () => {

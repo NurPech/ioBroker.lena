@@ -9,7 +9,7 @@ export interface LocalNetwork {
 }
 
 /** What is kept of an address outside the own networks, and at most of one inside */
-const KEPT = { ipv4: { foreign: 16, local: 24 }, ipv6: { foreign: 64, local: 64 } };
+const KEPT = { ipv4: { foreign: 16, local: 24 }, ipv6: { foreign: 48, local: 64 } };
 
 /**
  * The 16 bytes of an IPv6 address, or the 4 of an IPv4 address
@@ -38,7 +38,7 @@ function toBytes(address: string): number[] {
 
 /**
  * Cuts an address down to its network, so the log does not name a single device. Is the address in a network of the
- * server, the mask of that network is used. Otherwise the last two octets (IPv4) or blocks 5 to 8 (IPv6) are zeroed.
+ * server, the mask of that network is used. Otherwise the last two octets (IPv4) or everything after the first three blocks (IPv6) is zeroed.
  *
  * @param address The address of the guest
  * @param networks The networks of the server
