@@ -1,4 +1,4 @@
-import type { LogAnswer } from './audit-log';
+import type { LogEntry } from './audit-log';
 import type { ObjectInfo } from './backend';
 import { COMMANDS, HELP } from './help';
 import {
@@ -29,12 +29,8 @@ export interface ShareStore {
      * @param id ID of the object
      */
     getObject(id: string): Promise<ObjectInfo | null>;
-    /**
-     * Reads the log of a share
-     *
-     * @param shareId The share
-     */
-    getLog(shareId: string): Promise<LogAnswer>;
+    /** Reads the log, the newest entry first */
+    getLog(): Promise<LogEntry[]>;
     /**
      * Forgets the log of a share
      *
@@ -93,8 +89,13 @@ export class ShareService {
                 const lang = typeof message.lang === 'string' ? message.lang : undefined;
                 return usagesOf(shares, { ids, lang }, this.namespace, this.now());
             }
-            case 'getLog':
-                return this.store.getLog(typeof message.id === 'string' ? message.id : '');
+            case 'getLog': {
+                const { shares } = await this.store.read();
+                const names = new Map(shares.map(share => [share.id, share.name]));
+                const id = typeof message.id === 'string' ? message.id : '';
+                const entries = (await this.store.getLog()).filter(e => !id || e.shareId === id);
+                return { entries: entries.map(e => (e.shareId ? { ...e, share: names.get(e.shareId) } : e)) };
+            }
             case 'createShare':
                 return this.change(async shares => {
                     const result = await createShare(shares, message, this.now());

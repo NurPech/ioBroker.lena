@@ -82,9 +82,11 @@ Open the object list in admin, click the settings (wrench) of a state and select
 
 ## Log
 
-The history button of a share shows what happened in the last 30 days (at most 1000 entries): what a guest switched, and
-refused attempts (wrong code or PIN, a value that is not allowed, too many attempts) with time and the name of the login
-code. Codes and PINs are never logged. Wrong links belong to no share, they are only counted.
+The tab **Log** shows what happened in the last 30 days: what guests switched, refused attempts (wrong code or PIN, a
+value that is not allowed), blocks after too many attempts and wrong links. It can be filtered by type, share and login
+code; the history button of a share opens it for that share. Codes and PINs are never logged. Quick changes of a state,
+like the steps of a slider, are one entry, and wrong links are counted per network and hour. A share keeps at most 1000
+entries.
 
 The address of a guest is cut down: in a network of the ioBroker server its mask is used, otherwise the last two octets
 (IPv4) or the last five blocks (IPv6) are zero. The log is the file `log.json` in `lena.<n>.log` of the ioBroker file
@@ -119,7 +121,7 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 * (m1kad0) the adapter title is `LENA` in all languages, the descriptions keep "Lightweight Ephemeral Named Access" as the English name of the acronym
 * (m1kad0) new setting "Trusted proxies": behind a reverse proxy or tunnel the rate limits count the address of each guest
 * (m1kad0) LENA requires `web` 9.3.0 or newer, older versions send guests to the login page
-* (m1kad0) new log per share: what guests switched and which attempts were refused, with censored IP addresses
+* (m1kad0) new tab "Log": what guests switched and which attempts were refused, with censored IP addresses
 
 ### 0.0.2 (2026-12-20)
 * (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap

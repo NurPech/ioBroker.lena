@@ -5,7 +5,7 @@
 // The adapter-core module gives you access to the core ioBroker functions
 // you need to create an adapter
 import * as utils from '@iobroker/adapter-core';
-import { AuditLog, parseReport } from './lib/audit-log';
+import { AuditLog, parseBadLinks, parseReport } from './lib/audit-log';
 import { toObjectInfo } from './lib/backend';
 import { ShareService } from './lib/share-service';
 import { normalizeShares } from './lib/shares';
@@ -71,7 +71,7 @@ class Lena extends utils.Adapter {
                     const obj = await this.getForeignObjectAsync(id);
                     return obj ? toObjectInfo(obj) : null;
                 },
-                getLog: shareId => auditLog.get(shareId),
+                getLog: () => auditLog.get(),
                 removeLog: shareId => auditLog.remove(shareId),
             },
             this.namespace,
@@ -129,11 +129,9 @@ class Lena extends utils.Adapter {
             return;
         }
         if (obj.command === 'logBadLinks') {
-            const count = Number((obj.message as { count?: unknown } | undefined)?.count);
-            if (!Number.isInteger(count) || count < 1) {
-                return;
+            for (const links of parseBadLinks(obj.message)) {
+                await this.auditLog.addBadLinks(links);
             }
-            await this.auditLog.addBadLinks(count);
         } else {
             const report = parseReport(obj.message);
             if (!report) {

@@ -32,6 +32,8 @@ const MAX_STREAMS = 200;
 const MAX_TIMER_MS = 2 ** 31 - 1;
 /** How long wrong links are counted before they are reported */
 const BAD_LINK_REPORT_MS = 60_000;
+/** Most networks with wrong links that are told apart in one report */
+const MAX_BAD_LINK_SOURCES = 100;
 
 /** The networks of this server, for the censored addresses of the log */
 function ownNetworks(): LocalNetwork[] {
@@ -146,7 +148,8 @@ export class GuestApi {
     /** Refused and blocked requests are only logged a few times, so nobody can flood the log */
     private readonly refusedLog = new RateLimiter(20, 15 * 60_000);
     private readonly blockedLog = new RateLimiter(1, 15 * 60_000);
-    private badLinks = 0;
+    /** Number of wrong links by censored address, not yet reported */
+    private readonly badLinks = new Map<string, number>();
     private badLinkTimer: unknown;
     private shares: Share[] = [];
     private readonly streams = new Set<Stream>();
@@ -371,7 +374,7 @@ export class GuestApi {
         req: HttpRequest,
         share: Share,
         codeId?: string,
-        details: Pick<LogReport, 'stateId' | 'value' | 'reason'> = {},
+        details: Pick<LogReport, 'stateId' | 'name' | 'value' | 'reason'> = {},
     ): void {
         const limiter = event === 'refused' ? this.refusedLog : event === 'blocked' ? this.blockedLog : undefined;
         if (limiter) {
@@ -394,16 +397,22 @@ export class GuestApi {
         this.backend.report(this.namespace, 'logEvent', report);
     }
 
-    private countBadLink(): void {
-        if (this.badLinks++ === 0) {
+    private countBadLink(req: HttpRequest): void {
+        if (!this.badLinks.size) {
             this.badLinkTimer = this.backend.setTimeout(() => this.reportBadLinks(), BAD_LINK_REPORT_MS);
         }
+        let ip = censorIp(this.clientIp(req), this.networks);
+        if (!this.badLinks.has(ip) && this.badLinks.size >= MAX_BAD_LINK_SOURCES) {
+            ip = 'unknown';
+        }
+        this.badLinks.set(ip, (this.badLinks.get(ip) ?? 0) + 1);
     }
 
     private reportBadLinks(): void {
-        if (this.badLinks) {
-            this.backend.report(this.namespace, 'logBadLinks', { count: this.badLinks });
-            this.badLinks = 0;
+        if (this.badLinks.size) {
+            const sources = [...this.badLinks].map(([ip, count]) => ({ ip, count }));
+            this.badLinks.clear();
+            this.backend.report(this.namespace, 'logBadLinks', { sources });
         }
     }
 
@@ -464,7 +473,7 @@ export class GuestApi {
         const share = header.startsWith('Bearer ') ? authenticate(this.shares, header.substring(7), this.now()) : null;
         if (!share) {
             this.ipLimiter.fail(ip, this.now());
-            this.countBadLink();
+            this.countBadLink(req);
             this.sendJson(res, 401, { error: 'unauthorized' });
             return null;
         }
@@ -573,10 +582,12 @@ export class GuestApi {
             this.sendJson(res, 404, { error: 'not-found' });
             return;
         }
+        const name = displayName(resolved.obj.common.name, this.language, item.id);
         const check = checkWrite(resolved.access, body.value);
         if (!check.ok) {
             this.record('refused', req, share, codeId, {
                 stateId: item.id,
+                name,
                 value: JSON.stringify(body.value),
                 reason: check.reason,
             });
@@ -597,7 +608,7 @@ export class GuestApi {
             const ipLimit = this.pinIpLimiter.check(ipKey, this.now());
             const shareLimit = this.pinShareLimiter.check(shareKey, this.now());
             if (!ipLimit.allowed || !shareLimit.allowed) {
-                this.record('blocked', req, share, codeId, { stateId: item.id, reason: 'pin' });
+                this.record('blocked', req, share, codeId, { stateId: item.id, name, reason: 'pin' });
                 this.tooMany(
                     res,
                     Math.max(
@@ -610,14 +621,14 @@ export class GuestApi {
             if (!(await verifyCode(body.pin, item.pinHash))) {
                 this.pinIpLimiter.fail(ipKey, this.now());
                 this.pinShareLimiter.fail(shareKey, this.now());
-                this.record('wrong-pin', req, share, codeId, { stateId: item.id });
+                this.record('wrong-pin', req, share, codeId, { stateId: item.id, name });
                 this.sendJson(res, 403, { error: 'wrong-pin' });
                 return;
             }
             this.pinIpLimiter.reset(ipKey);
         }
         await this.backend.setState(item.id, check.value);
-        this.record('set', req, share, codeId, { stateId: item.id, value: String(check.value) });
+        this.record('set', req, share, codeId, { stateId: item.id, name, value: String(check.value) });
         this.sendJson(res, 200, { ok: true });
     }
 

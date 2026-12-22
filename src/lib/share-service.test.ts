@@ -35,9 +35,10 @@ class MemoryStore implements ShareStore {
     public getObject(id: string): Promise<ObjectInfo | null> {
         return Promise.resolve(this.objects[id] ?? null);
     }
+    public log: Awaited<ReturnType<ShareStore['getLog']>> = [];
     public readonly removedLogs: string[] = [];
     public getLog(): ReturnType<ShareStore['getLog']> {
-        return Promise.resolve({ entries: [], badLinks: 2 });
+        return Promise.resolve(this.log);
     }
     public removeLog(shareId: string): Promise<void> {
         this.removedLogs.push(shareId);
@@ -55,11 +56,20 @@ describe('ShareService', () => {
         service = new ShareService(store, 'lena.0', () => NOW);
     });
 
-    it('answers the log of a share and forgets it with the share', async () => {
-        assert.deepEqual(await ask('getLog', { id: 'x' }), { entries: [], badLinks: 2 });
+    it('answers the log with the names of the shares, and forgets it with the share', async () => {
         const created = await ask('createShare', { name: 'a', expiresAt: NOW + HOUR, items: [] });
-        await ask('deleteShare', { id: created.share.id });
-        assert.deepEqual(store.removedLogs, [created.share.id]);
+        const id = created.share.id as string;
+        store.log = [
+            { event: 'set', shareId: id, ip: 'x', ts: 2 },
+            { event: 'bad-link', ip: 'y', count: 1, ts: 1 },
+        ];
+        assert.deepEqual(
+            (await ask('getLog')).entries.map((e: Answer) => e.share),
+            ['a', undefined],
+        );
+        assert.equal((await ask('getLog', { id })).entries.length, 1);
+        await ask('deleteShare', { id });
+        assert.deepEqual(store.removedLogs, [id]);
     });
 
     it('answers help with the commands, and refuses unknown commands', async () => {

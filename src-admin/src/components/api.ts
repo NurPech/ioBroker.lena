@@ -42,16 +42,24 @@ export interface ListAnswer {
 
 /** Answer of `getLog` */
 export interface LogAnswer {
-    entries: {
-        ts: number;
-        event: 'set' | 'refused' | 'wrong-code' | 'wrong-pin' | 'blocked';
-        ip: string;
-        code?: string;
-        stateId?: string;
-        value?: string;
-        reason?: string;
-    }[];
-    badLinks: number;
+    entries: LogEntry[];
+}
+
+/** One line of the log */
+export interface LogEntry {
+    ts: number;
+    event: 'set' | 'refused' | 'wrong-code' | 'wrong-pin' | 'blocked' | 'bad-link';
+    ip: string;
+    shareId?: string;
+    /** Name of the share */
+    share?: string;
+    code?: string;
+    stateId?: string;
+    name?: string;
+    from?: string;
+    value?: string;
+    reason?: string;
+    count?: number;
 }
 
 /** Every command can answer with an error */

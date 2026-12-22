@@ -13,37 +13,45 @@ export interface LogReport {
     code?: string;
     /** The state that was switched */
     stateId?: string;
+    /** Name of the state, as the guest sees it */
+    name?: string;
     /** The value the guest sent */
     value?: string;
     /** Why it was refused */
     reason?: string;
 }
 
-/** An event in the log */
-export type LogEntry = Omit<LogReport, 'shareId'> & {
-    /** Time in ms since epoch */
+/** Requests with a wrong link from one network */
+export interface BadLinks {
+    /** The censored address */
+    ip: string;
+    /** How many there were */
+    count: number;
+}
+
+/** An event in the log. Wrong links belong to no share. */
+export type LogEntry = Omit<LogReport, 'event' | 'shareId'> & {
+    /** What happened */
+    event: LogReport['event'] | 'bad-link';
+    /** The share */
+    shareId?: string;
+    /** Time in ms since epoch, of the last event if several are in one entry */
     ts: number;
+    /** The first value, if quick changes of a state are in one entry */
+    from?: string;
+    /** Number of wrong links */
+    count?: number;
 };
-
-/** The log of one share, and the number of wrong links, which belong to no share */
-export interface LogAnswer {
-    /** The newest entry first */
-    entries: LogEntry[];
-    /** Requests with a wrong link in the time the log covers */
-    badLinks: number;
-}
-
-interface Content {
-    shares: Map<string, LogEntry[]>;
-    /** Number of wrong links by day */
-    badLinks: Map<number, number>;
-}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long entries are kept */
 export const KEEP_MS = 30 * DAY_MS;
-/** How many entries a share keeps */
+/** How many entries a share keeps, and the wrong links together */
 export const MAX_ENTRIES = 1000;
+/** Changes of the same state by the same guest within this time are one entry, like the steps of a slider */
+export const MERGE_MS = 10_000;
+/** Wrong links from one network are one entry for this time */
+const BAD_LINK_MS = 60 * 60 * 1000;
 const MAX_TEXT = 100;
 
 /** Where the log is kept */
@@ -58,14 +66,8 @@ export interface LogFile {
     write(content: string): Promise<void>;
 }
 
-function parse(text: string | null): Content {
-    const content: Content = { shares: new Map(), badLinks: new Map() };
-    if (text) {
-        const raw = JSON.parse(text) as { shares?: [string, LogEntry[]][]; badLinks?: [number, number][] };
-        content.shares = new Map(raw.shares);
-        content.badLinks = new Map(raw.badLinks);
-    }
-    return content;
+function parse(text: string | null): LogEntry[] {
+    return (text ? (JSON.parse(text) as { entries?: LogEntry[] }).entries : undefined) ?? [];
 }
 
 /**
@@ -75,7 +77,9 @@ function parse(text: string | null): Content {
 export class AuditLog {
     private readonly file: LogFile;
     private readonly now: () => number;
-    private loading: Promise<Content> | undefined;
+    private loading: Promise<LogEntry[]> | undefined;
+    /** The entries, the oldest first, once the file is read */
+    private entries: LogEntry[] = [];
     private changed = false;
 
     /**
@@ -93,38 +97,49 @@ export class AuditLog {
      * @param report The event, checked by `parseReport()`
      */
     public async add(report: LogReport): Promise<void> {
-        const { shareId, ...rest } = report;
-        const content = await this.load();
-        const entries = content.shares.get(shareId) ?? [];
-        entries.push({ ts: this.now(), ...rest });
-        content.shares.set(shareId, entries.slice(-MAX_ENTRIES));
-        this.changed = true;
+        await this.load();
+        const ts = this.now();
+        if (report.event === 'set') {
+            const index = this.entries.findLastIndex(e => e.shareId === report.shareId && e.stateId === report.stateId);
+            const last = this.entries[index];
+            if (
+                last?.event === 'set' &&
+                last.code === report.code &&
+                last.ip === report.ip &&
+                ts - last.ts <= MERGE_MS
+            ) {
+                this.entries.splice(index, 1);
+                this.append({ ...report, ts, from: last.from ?? last.value });
+                return;
+            }
+        }
+        this.append({ ...report, ts });
     }
 
     /**
-     * Counts requests with a wrong link
+     * Takes requests with a wrong link
      *
-     * @param count How many there were
+     * @param links The network and how many there were
      */
-    public async addBadLinks(count: number): Promise<void> {
-        const content = await this.load();
-        const day = Math.floor(this.now() / DAY_MS);
-        content.badLinks.set(day, (content.badLinks.get(day) ?? 0) + count);
-        this.changed = true;
+    public async addBadLinks(links: BadLinks): Promise<void> {
+        await this.load();
+        const ts = this.now();
+        const hour = Math.floor(ts / BAD_LINK_MS);
+        const index = this.entries.findLastIndex(e => e.event === 'bad-link' && e.ip === links.ip);
+        const last = this.entries[index];
+        let count = links.count;
+        if (last && Math.floor(last.ts / BAD_LINK_MS) === hour) {
+            count += last.count ?? 0;
+            this.entries.splice(index, 1);
+        }
+        this.append({ event: 'bad-link', ip: links.ip, count, ts });
     }
 
-    /**
-     * The log of a share
-     *
-     * @param shareId The share
-     */
-    public async get(shareId: string): Promise<LogAnswer> {
-        const content = await this.load();
-        this.prune(content);
-        return {
-            entries: [...(content.shares.get(shareId) ?? [])].reverse(),
-            badLinks: [...content.badLinks.values()].reduce((sum, count) => sum + count, 0),
-        };
+    /** All entries, the newest first */
+    public async get(): Promise<LogEntry[]> {
+        await this.load();
+        this.prune();
+        return [...this.entries].reverse();
     }
 
     /**
@@ -133,8 +148,10 @@ export class AuditLog {
      * @param shareId The share
      */
     public async remove(shareId: string): Promise<void> {
-        const content = await this.load();
-        if (content.shares.delete(shareId)) {
+        await this.load();
+        const kept = this.entries.filter(e => e.shareId !== shareId);
+        if (kept.length !== this.entries.length) {
+            this.entries = kept;
             this.changed = true;
             await this.flush();
         }
@@ -142,46 +159,47 @@ export class AuditLog {
 
     /** Writes the log if something changed */
     public async flush(): Promise<void> {
-        const content = await this.load();
-        this.prune(content);
+        await this.load();
+        this.prune();
         if (!this.changed) {
             return;
         }
         this.changed = false;
         try {
-            await this.file.write(JSON.stringify({ shares: [...content.shares], badLinks: [...content.badLinks] }));
+            await this.file.write(JSON.stringify({ entries: this.entries }));
         } catch (err) {
             this.changed = true;
             throw err;
         }
     }
 
-    private load(): Promise<Content> {
+    private append(entry: LogEntry): void {
+        this.entries.push(entry);
+        const same = this.entries.filter(e => e.shareId === entry.shareId);
+        if (same.length > MAX_ENTRIES) {
+            this.entries.splice(this.entries.indexOf(same[0]), 1);
+        }
+        this.changed = true;
+    }
+
+    private async load(): Promise<void> {
         this.loading ??= this.file
             .read()
-            .then(parse)
+            .then(text => (this.entries = parse(text)))
             .catch((err: unknown) => {
                 // try again next time, so a passing error does not end with an empty log over the old one
                 this.loading = undefined;
                 throw err;
             });
-        return this.loading;
+        await this.loading;
     }
 
-    private prune(content: Content): void {
+    private prune(): void {
         const oldest = this.now() - KEEP_MS;
-        for (const [shareId, entries] of content.shares) {
-            const kept = entries.filter(e => e.ts >= oldest);
-            if (kept.length !== entries.length) {
-                content.shares.set(shareId, kept);
-                this.changed = true;
-            }
-        }
-        for (const day of content.badLinks.keys()) {
-            if ((day + 1) * DAY_MS <= oldest) {
-                content.badLinks.delete(day);
-                this.changed = true;
-            }
+        const kept = this.entries.filter(e => e.ts >= oldest);
+        if (kept.length !== this.entries.length) {
+            this.entries = kept;
+            this.changed = true;
         }
     }
 }
@@ -198,11 +216,26 @@ export function parseReport(raw: unknown): LogReport | null {
         return null;
     }
     const report: LogReport = { event, shareId: data.shareId, ip: data.ip.substring(0, MAX_TEXT) };
-    for (const key of ['code', 'stateId', 'value', 'reason'] as const) {
+    for (const key of ['code', 'stateId', 'name', 'value', 'reason'] as const) {
         const text = data[key];
         if (typeof text === 'string') {
             report[key] = text.substring(0, MAX_TEXT);
         }
     }
     return report;
+}
+
+/**
+ * Checks the wrong links that arrived as a message
+ *
+ * @param raw The message
+ */
+export function parseBadLinks(raw: unknown): BadLinks[] {
+    const sources = (raw as { sources?: unknown } | null | undefined)?.sources;
+    return (Array.isArray(sources) ? sources : []).flatMap((source: unknown) => {
+        const { ip, count } = (source ?? {}) as Record<string, unknown>;
+        return typeof ip === 'string' && typeof count === 'number' && Number.isInteger(count) && count > 0
+            ? [{ ip: ip.substring(0, MAX_TEXT), count }]
+            : [];
+    });
 }

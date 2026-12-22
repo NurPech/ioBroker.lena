@@ -285,7 +285,7 @@ describe('GuestApi', () => {
                 ],
             );
             assert.match(backend.reports[0].message.ip, /^127\.0\.0\.0\/\d+$/);
-            assert.deepEqual(backend.reports[2].message, { count: 1 });
+            assert.equal(backend.reports[2].message.sources[0].count, 1);
         });
 
         it('only knows the documented endpoints and methods', async () => {

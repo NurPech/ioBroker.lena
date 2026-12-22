@@ -3,6 +3,7 @@ import type React from 'react';
 import { Box, Tab, Tabs, TextField } from '@mui/material';
 import { I18n } from '@iobroker/gui-components';
 
+import Log from './Log';
 import Shares from './Shares';
 import type { UiContext } from './ShareDialog';
 
@@ -22,22 +23,46 @@ interface SettingsProps {
  * The labels are translated in i18n/*.json.
  */
 export default function Settings(props: SettingsProps): React.JSX.Element {
-    const [tab, setTab] = useState(0);
+    const [tab, setTab] = useState<'shares' | 'log' | 'settings'>('shares');
+    const [logShare, setLogShare] = useState('');
     return (
         <Box>
             <Tabs
                 value={tab}
-                onChange={(_e, value: number) => setTab(value)}
+                onChange={(_e, value: 'shares' | 'log' | 'settings') => {
+                    setLogShare('');
+                    setTab(value);
+                }}
             >
-                <Tab label={I18n.t('Shares')} />
-                <Tab label={I18n.t('Settings')} />
+                <Tab
+                    value="shares"
+                    label={I18n.t('Shares')}
+                />
+                <Tab
+                    value="log"
+                    label={I18n.t('Log')}
+                />
+                <Tab
+                    value="settings"
+                    label={I18n.t('Settings')}
+                />
             </Tabs>
-            {tab === 0 ? (
+            {tab === 'log' ? (
+                <Log
+                    ui={props.ui}
+                    instance={props.instance}
+                    shareId={logShare}
+                />
+            ) : tab === 'shares' ? (
                 <Shares
                     ui={props.ui}
                     instance={props.instance}
                     webInstance={props.native.webInstance ?? ''}
                     publicUrl={props.native.publicUrl ?? ''}
+                    onShowLog={shareId => {
+                        setLogShare(shareId);
+                        setTab('log');
+                    }}
                 />
             ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, p: 2 }}>
