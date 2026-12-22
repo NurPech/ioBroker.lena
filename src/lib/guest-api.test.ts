@@ -249,6 +249,24 @@ describe('GuestApi', () => {
             assert.ok(Number(blocked.headers.get('retry-after')) > 0);
         });
 
+        it('blocks only the guest behind a trusted proxy, not everybody behind it', async () => {
+            api.unload();
+            api = new GuestApi({ backend, namespace: 'lena.0', trustedProxies: '127.0.0.1' });
+            api.setShares([makeShare()]);
+            const view = async (ip: string, token: string): Promise<number> => {
+                const res = await fetch(`${base}/lena/api/view`, {
+                    headers: { authorization: `Bearer ${token}`, 'x-forwarded-for': ip },
+                });
+                await res.text();
+                return res.status;
+            };
+            for (let i = 0; i < 30; i++) {
+                await view('198.51.100.1', buildToken('anna', createSecret()));
+            }
+            assert.equal(await view('198.51.100.1', buildToken('anna', secret)), 429);
+            assert.equal(await view('198.51.100.2', buildToken('anna', secret)), 200);
+        });
+
         it('only knows the documented endpoints and methods', async () => {
             assert.equal((await call('GET', '/lena/api/nothing')).status, 404);
             assert.equal((await call('GET', '/lena/api/constructor')).status, 404);

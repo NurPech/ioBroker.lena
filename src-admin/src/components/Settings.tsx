@@ -58,6 +58,15 @@ export default function Settings(props: SettingsProps): React.JSX.Element {
                         value={props.native.publicUrl ?? ''}
                         onChange={e => props.onChange('publicUrl', e.target.value)}
                     />
+                    <TextField
+                        variant="standard"
+                        label={I18n.t('trustedProxies')}
+                        helperText={I18n.t('trustedProxiesHelp')}
+                        type="text"
+                        fullWidth
+                        value={props.native.trustedProxies ?? ''}
+                        onChange={e => props.onChange('trustedProxies', e.target.value)}
+                    />
                 </Box>
             )}
         </Box>

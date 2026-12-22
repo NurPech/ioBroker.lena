@@ -57,6 +57,8 @@
     "lena adapter settings": "lena的适配器设置",
     "publicUrl": "公共地址",
     "publicUrlHelp": "访客访问 Web 实例所用的地址，例如 https://home.example.org。用于链接和二维码。留空：从 Web 实例推断。",
+    "trustedProxies": "受信任的代理",
+    "trustedProxiesHelp": "反向代理或隧道的 IP 地址或网段，用逗号分隔，例如 127.0.0.1, 10.0.0.0/24。仅当请求来自这些地址时，才使用 X-Forwarded-For 中的访客地址。留空：没有代理。",
     "revoked": "已撤销",
     "webInstance": "Web 实例",
     "webInstanceHelp": "提供 LENA 的 Web 实例，例如 web.0。使用 * 表示所有 Web 实例。"

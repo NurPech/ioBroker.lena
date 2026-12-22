@@ -1,9 +1,11 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { BlockList } from 'node:net';
 import path from 'node:path';
 import { checkWrite, parseGuardrails, resolveAccess, type Access } from './access';
 import type { Backend, ObjectInfo } from './backend';
+import { clientIp, parseTrustedProxies } from './client-ip';
 import { RateLimiter } from './rate-limiter';
 import { isValidCode, verifyCode } from './secrets';
 import { authenticate, getShareStatus } from './shares';
@@ -85,6 +87,8 @@ export interface GuestApiOptions {
     now?: () => number;
     /** Folder with the guest page */
     wwwDir?: string;
+    /** Proxies whose `X-Forwarded-For` header is believed, see `parseTrustedProxies()` */
+    trustedProxies?: string;
 }
 
 /**
@@ -122,6 +126,7 @@ export class GuestApi {
     private readonly language: string;
     private readonly now: () => number;
     private readonly wwwDir: string;
+    private readonly trustedProxies: BlockList;
     private shares: Share[] = [];
     private readonly streams = new Set<Stream>();
     /** How many streams wait for a state, to subscribe once and let go when nobody does */
@@ -142,6 +147,13 @@ export class GuestApi {
         this.language = options.language ?? 'en';
         this.now = options.now ?? ((): number => Date.now());
         this.wwwDir = options.wwwDir ?? path.join(__dirname, '..', '..', 'www');
+        const proxies = parseTrustedProxies(options.trustedProxies);
+        this.trustedProxies = proxies.list;
+        if (proxies.invalid.length) {
+            this.backend.log.warn(
+                `LENA ignores these trusted proxies, use IP addresses or networks like 10.0.0.0/24: ${proxies.invalid.join(', ')}`,
+            );
+        }
     }
 
     /**
@@ -318,7 +330,7 @@ export class GuestApi {
     }
 
     private clientIp(req: HttpRequest): string {
-        return req.socket.remoteAddress ?? 'unknown';
+        return clientIp(req.socket.remoteAddress, req.headers['x-forwarded-for'], this.trustedProxies);
     }
 
     private tooMany(res: ServerResponse, retryAfterMs: number): void {

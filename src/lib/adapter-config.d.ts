@@ -8,6 +8,8 @@ declare global {
             webInstance: string;
             /** Address guests use to reach the web instance, shown in the links. Empty: worked out in the admin */
             publicUrl: string;
+            /** Addresses and networks of reverse proxies whose `X-Forwarded-For` header is believed */
+            trustedProxies: string;
         }
     }
 }

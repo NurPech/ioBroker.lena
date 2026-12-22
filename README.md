@@ -50,9 +50,16 @@ Open the settings of the LENA instance.
 | --- | --- |
 | Web instance | The `web` instance that serves LENA, e.g. `web.0`. `*` means all web instances. |
 | Public address | The address your guests use to reach the web instance, e.g. `https://home.example.org`. It is used for links and QR codes. Empty: the address is worked out from the web instance. |
+| Trusted proxies | IP addresses or networks of your reverse proxy or tunnel, e.g. `127.0.0.1, 10.0.0.0/24`. Only requests from them may name the address of the guest in `X-Forwarded-For`. |
 
 The links must be reachable from outside, so put the web instance behind HTTPS (reverse proxy, VPN or a tunnel). The admin
 warns when the link is plain `http`.
+
+**Behind a reverse proxy or a tunnel, fill in "Trusted proxies".** Otherwise all guests have the address of the proxy, and
+the failed attempts of one visitor can lock out everybody. The proxy has to send the `X-Forwarded-For` header. Enter only
+the addresses of your proxies, not your whole home network: whoever is trusted can name any address.
+
+LENA needs `web` 9.3.0 or newer.
 
 ## Creating a share
 
@@ -82,6 +89,8 @@ Open the object list in admin, click the settings (wrench) of a state and select
   and the guardrails of the state. What the page hides is only a convenience.
 - Wrong links, PINs and codes are rate limited. Requests have a size limit, the number of open live connections is
   limited, and the server sends a strict content security policy, `no-store` and `no-referrer`.
+- The rate limits and the key of the login sessions are only kept in memory. After a restart of the web instance, the
+  limits start at zero and guests of a share with login codes have to enter their code again.
 - Shares are kept in the object `lena.<n>.shares`, not in the adapter settings, so saving the settings cannot overwrite
   them.
 
@@ -98,6 +107,8 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 -->
 ### **WORK IN PROGRESS**
 * (m1kad0) the adapter title is `LENA` in all languages, the descriptions keep "Lightweight Ephemeral Named Access" as the English name of the acronym
+* (m1kad0) new setting "Trusted proxies": behind a reverse proxy or tunnel the rate limits count the address of each guest
+* (m1kad0) LENA requires `web` 9.3.0 or newer, older versions send guests to the login page
 
 ### 0.0.2 (2026-12-20)
 * (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap
