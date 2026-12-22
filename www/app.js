@@ -218,6 +218,8 @@
             ok.addEventListener('click', () => close(input.value || null));
             input.addEventListener('keydown', e => {
                 if (e.key === 'Enter') {
+                    // Closing moves the focus back to the switch, which this key press would then click again
+                    e.preventDefault();
                     close(input.value || null);
                 }
             });
