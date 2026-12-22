@@ -48,7 +48,7 @@ Open the settings of the LENA instance.
 
 | Setting | Meaning |
 | --- | --- |
-| Web instance | The `web` instance that serves LENA, e.g. `web.0`. `*` means all web instances. |
+| Web instance | The `web` instance that serves LENA, chosen from the existing ones, or all of them. |
 | Public address | The address your guests use to reach the web instance, e.g. `https://home.example.org`. It is used for links and QR codes. Empty: the address is worked out from the web instance. |
 | Trusted proxies | IP addresses or networks of your reverse proxy or tunnel, e.g. `127.0.0.1, 10.0.0.0/24`. Only requests from them may name the address of the guest in `X-Forwarded-For`. |
 
@@ -122,6 +122,7 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 * (m1kad0) new setting "Trusted proxies": behind a reverse proxy or tunnel the rate limits count the address of each guest
 * (m1kad0) LENA requires `web` 9.3.0 or newer, older versions send guests to the login page
 * (m1kad0) the PIN dialog of the guest page no longer opens again after confirming with Enter
+* (m1kad0) the web instance is chosen from a list in the settings
 * (m1kad0) new tab "Log": what guests switched and which attempts were refused, with censored IP addresses
 
 ### 0.0.2 (2026-12-20)

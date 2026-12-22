@@ -1,7 +1,7 @@
 {
     "lena adapter settings": "Adapter settings for lena",
     "webInstance": "Web instance",
-    "webInstanceHelp": "Web instance that serves LENA, e.g. web.0. Use * for all web instances.",
+    "webInstanceHelp": "Web instance that serves LENA.",
     "Action PIN": "Action PIN",
     "Add login code": "Add login code",
     "Add states": "Add states",
@@ -81,5 +81,6 @@
     "action_value": "Value not allowed",
     "action_code": "Login code",
     "action_pin": "Action PIN",
-    "action_link": "Request"
+    "action_link": "Request",
+    "All web instances": "All web instances"
 }

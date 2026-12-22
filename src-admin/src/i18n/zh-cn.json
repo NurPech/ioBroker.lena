@@ -61,7 +61,7 @@
     "trustedProxiesHelp": "反向代理或隧道的 IP 地址或网段，用逗号分隔，例如 127.0.0.1, 10.0.0.0/24。仅当请求来自这些地址时，才使用 X-Forwarded-For 中的访客地址。留空：没有代理。",
     "revoked": "已撤销",
     "webInstance": "Web 实例",
-    "webInstanceHelp": "提供 LENA 的 Web 实例，例如 web.0。使用 * 表示所有 Web 实例。",
+    "webInstanceHelp": "为 LENA 提供服务的 Web 实例。",
     "Log": "日志",
     "Nothing logged yet": "尚无记录",
     "Time": "时间",
@@ -81,5 +81,6 @@
     "action_value": "值不允许",
     "action_code": "登录代码",
     "action_pin": "操作 PIN",
-    "action_link": "请求"
+    "action_link": "请求",
+    "All web instances": "所有 Web 实例"
 }

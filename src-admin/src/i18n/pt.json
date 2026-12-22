@@ -61,7 +61,7 @@
     "trustedProxiesHelp": "Endereços IP ou redes do seu proxy reverso ou túnel, separados por vírgulas, p. ex. 127.0.0.1, 10.0.0.0/24. Só destes é usado o endereço do convidado em X-Forwarded-For. Vazio: sem proxy.",
     "revoked": "revogada",
     "webInstance": "Instância web",
-    "webInstanceHelp": "Instância web que serve o LENA, p. ex. web.0. Use * para todas as instâncias web.",
+    "webInstanceHelp": "Instância web que serve o LENA.",
     "Log": "Registo",
     "Nothing logged yet": "Ainda nada registado",
     "Time": "Hora",
@@ -81,5 +81,6 @@
     "action_value": "Valor não permitido",
     "action_code": "Código de acesso",
     "action_pin": "PIN de ação",
-    "action_link": "Pedido"
+    "action_link": "Pedido",
+    "All web instances": "Todas as instâncias web"
 }

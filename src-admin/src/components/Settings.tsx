@@ -5,6 +5,7 @@ import { I18n } from '@iobroker/gui-components';
 
 import Log from './Log';
 import Shares from './Shares';
+import WebInstanceSelect from './WebInstanceSelect';
 import type { UiContext } from './ShareDialog';
 
 interface SettingsProps {
@@ -66,13 +67,10 @@ export default function Settings(props: SettingsProps): React.JSX.Element {
                 />
             ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, p: 2 }}>
-                    <TextField
-                        variant="standard"
-                        label={I18n.t('webInstance')}
-                        helperText={I18n.t('webInstanceHelp')}
-                        type="text"
+                    <WebInstanceSelect
+                        ui={props.ui}
                         value={props.native.webInstance ?? ''}
-                        onChange={e => props.onChange('webInstance', e.target.value)}
+                        onChange={value => props.onChange('webInstance', value)}
                     />
                     <TextField
                         variant="standard"
