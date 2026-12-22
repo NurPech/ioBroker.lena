@@ -80,6 +80,16 @@ Open the object list in admin, click the settings (wrench) of a state and select
 - **Every change needs an action PIN**: a share without a PIN for this state does not show it.
 - **Lowest / highest value a guest may set** (numbers): no share can go beyond these values.
 
+## Log
+
+The history button of a share shows what happened in the last 30 days (at most 1000 entries): what a guest switched, and
+refused attempts (wrong code or PIN, a value that is not allowed, too many attempts) with time and the name of the login
+code. Codes and PINs are never logged. Wrong links belong to no share, they are only counted.
+
+The address of a guest is cut down: in a network of the ioBroker server its mask is used, otherwise the last two octets
+(IPv4) or the last four blocks (IPv6) are zero. The log is the file `log.json` in `lena.<n>.log` of the ioBroker file
+storage. Deleting a share deletes its log.
+
 ## Security
 
 - The secret of a link is stored only as a hash. PINs and login codes are stored only as salted `scrypt` hashes. Nothing
@@ -97,7 +107,7 @@ Open the object list in admin, click the settings (wrench) of a state and select
 ## Control by messages (for scripts and AI agents)
 
 The shares can be managed with `sendTo("lena.0", command, message)`: `listShares`, `createShare`, `updateShare`,
-`rotateSecret`, `deleteShare` and `getStateUsages`. The command `help` describes the details and is meant for AI agents.
+`rotateSecret`, `deleteShare`, `getLog` and `getStateUsages`. The command `help` describes the details and is meant for AI agents.
 The link of a new share is only in the answer of `createShare` and `rotateSecret`.
 
 ## Changelog
@@ -109,6 +119,7 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 * (m1kad0) the adapter title is `LENA` in all languages, the descriptions keep "Lightweight Ephemeral Named Access" as the English name of the acronym
 * (m1kad0) new setting "Trusted proxies": behind a reverse proxy or tunnel the rate limits count the address of each guest
 * (m1kad0) LENA requires `web` 9.3.0 or newer, older versions send guests to the login page
+* (m1kad0) new log per share: what guests switched and which attempts were refused, with censored IP addresses
 
 ### 0.0.2 (2026-12-20)
 * (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap

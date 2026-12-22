@@ -99,6 +99,22 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.equal(withoutPin.ok, true, JSON.stringify(withoutPin));
                 assert.equal(await pinOf(), false);
 
+                // What the web extension reports ends up in the file storage. The harness only sends as `test.0`,
+                // so the message is pushed with the sender of a web instance.
+                harness.states.pushMessage(
+                    'system.adapter.lena.0',
+                    {
+                        command: 'logEvent',
+                        from: 'system.adapter.web.0',
+                        message: { event: 'set', shareId: first.share.id, ip: '198.51.0.0/16', value: 'true' },
+                    },
+                    err => err && console.error(err),
+                );
+                await new Promise(resolve => setTimeout(resolve, 7000));
+                const stored = await harness.objects.readFile('lena.0.log', 'log.json');
+                assert.match(String(stored.file), /198\.51\.0\.0/);
+                assert.equal((await ask('getLog', { id: first.share.id })).entries.length, 1);
+
                 // Delete the first of two shares: the other one must stay, and nothing must be doubled
                 assert.deepEqual(await ask('deleteShare', { id: first.share.id }), { ok: true });
                 assert.deepEqual(await names(), ['second']);

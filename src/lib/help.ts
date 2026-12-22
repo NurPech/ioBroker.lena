@@ -7,6 +7,7 @@ export const COMMANDS: { command: string; write: boolean; standard?: string }[] 
     { command: 'rotateSecret', write: true },
     { command: 'deleteShare', write: true },
     { command: 'getStateUsages', write: false },
+    { command: 'getLog', write: false },
 ];
 
 export const HELP = `ioBroker.lena: gives guests limited access to chosen states through a link, without an account. A share is a
@@ -26,6 +27,9 @@ Commands (sendTo lena.0):
   a code without id is new; answer {ok: true, share}
 - rotateSecret {id}: gives the share a new link and ends the old one at once; answer {ok: true, share, token}
 - deleteShare {id}: deletes a share for good; answer {ok: true}
+- getLog {id}: what guests did with a share in the last 30 days, newest first; answer {entries: [{ts, event: 'set' |
+  'refused' | 'wrong-code' | 'wrong-pin' | 'blocked', ip, code?, stateId?, value?, reason?}], badLinks}; ip is cut down
+  to the network, code is the name of the login code, badLinks counts wrong links, which belong to no share
 - getStateUsages {ids?, lang?}: where states are used by shares, for the admin
 - help {}: this text; answer {help, commands}
 Every command can answer {error: string}.

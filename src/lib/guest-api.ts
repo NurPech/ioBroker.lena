@@ -2,7 +2,10 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { BlockList } from 'node:net';
+import { networkInterfaces } from 'node:os';
 import path from 'node:path';
+import type { LogReport } from './audit-log';
+import { censorIp, type LocalNetwork } from './censor-ip';
 import { checkWrite, parseGuardrails, resolveAccess, type Access } from './access';
 import type { Backend, ObjectInfo } from './backend';
 import { clientIp, parseTrustedProxies } from './client-ip';
@@ -27,6 +30,16 @@ const MAX_STREAMS_PER_SHARE = 10;
 const MAX_STREAMS = 200;
 /** The longest time a timer can wait */
 const MAX_TIMER_MS = 2 ** 31 - 1;
+/** How long wrong links are counted before they are reported */
+const BAD_LINK_REPORT_MS = 60_000;
+
+/** The networks of this server, for the censored addresses of the log */
+function ownNetworks(): LocalNetwork[] {
+    return Object.values(networkInterfaces())
+        .flatMap(list => list ?? [])
+        .filter(i => i.cidr)
+        .map(i => ({ address: i.address, prefix: Number(i.cidr!.split('/')[1]) }));
+}
 
 const FILES: Record<string, { file: string; type: string }> = {
     '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
@@ -89,6 +102,8 @@ export interface GuestApiOptions {
     wwwDir?: string;
     /** Proxies whose `X-Forwarded-For` header is believed, see `parseTrustedProxies()` */
     trustedProxies?: string;
+    /** Networks of the server, for the tests */
+    networks?: LocalNetwork[];
 }
 
 /**
@@ -127,6 +142,12 @@ export class GuestApi {
     private readonly now: () => number;
     private readonly wwwDir: string;
     private readonly trustedProxies: BlockList;
+    private readonly networks: LocalNetwork[];
+    /** Refused and blocked requests are only logged a few times, so nobody can flood the log */
+    private readonly refusedLog = new RateLimiter(20, 15 * 60_000);
+    private readonly blockedLog = new RateLimiter(1, 15 * 60_000);
+    private badLinks = 0;
+    private badLinkTimer: unknown;
     private shares: Share[] = [];
     private readonly streams = new Set<Stream>();
     /** How many streams wait for a state, to subscribe once and let go when nobody does */
@@ -147,6 +168,7 @@ export class GuestApi {
         this.language = options.language ?? 'en';
         this.now = options.now ?? ((): number => Date.now());
         this.wwwDir = options.wwwDir ?? path.join(__dirname, '..', '..', 'www');
+        this.networks = options.networks ?? ownNetworks();
         const proxies = parseTrustedProxies(options.trustedProxies);
         this.trustedProxies = proxies.list;
         if (proxies.invalid.length) {
@@ -209,6 +231,8 @@ export class GuestApi {
             this.backend.clearInterval(this.pingTimer);
             this.pingTimer = undefined;
         }
+        this.backend.clearTimeout(this.badLinkTimer);
+        this.reportBadLinks();
     }
 
     /**
@@ -342,6 +366,47 @@ export class GuestApi {
         );
     }
 
+    private record(
+        event: LogReport['event'],
+        req: HttpRequest,
+        share: Share,
+        codeId?: string,
+        details: Pick<LogReport, 'stateId' | 'value' | 'reason'> = {},
+    ): void {
+        const limiter = event === 'refused' ? this.refusedLog : event === 'blocked' ? this.blockedLog : undefined;
+        if (limiter) {
+            const key = `${share.id}:${event}`;
+            if (!limiter.check(key, this.now()).allowed) {
+                return;
+            }
+            limiter.fail(key, this.now());
+        }
+        const report: LogReport = {
+            event,
+            shareId: share.id,
+            ip: censorIp(this.clientIp(req), this.networks),
+            ...details,
+        };
+        const code = share.codes.find(c => c.id === codeId)?.name;
+        if (code !== undefined) {
+            report.code = code;
+        }
+        this.backend.report(this.namespace, 'logEvent', report);
+    }
+
+    private countBadLink(): void {
+        if (this.badLinks++ === 0) {
+            this.badLinkTimer = this.backend.setTimeout(() => this.reportBadLinks(), BAD_LINK_REPORT_MS);
+        }
+    }
+
+    private reportBadLinks(): void {
+        if (this.badLinks) {
+            this.backend.report(this.namespace, 'logBadLinks', { count: this.badLinks });
+            this.badLinks = 0;
+        }
+    }
+
     private createSession(share: Share, codeId: string): string {
         const exp = Math.min(share.expiresAt, this.now() + SESSION_TTL_MS);
         const payload = `${share.id}.${Buffer.from(codeId).toString('base64url')}.${exp}`;
@@ -399,6 +464,7 @@ export class GuestApi {
         const share = header.startsWith('Bearer ') ? authenticate(this.shares, header.substring(7), this.now()) : null;
         if (!share) {
             this.ipLimiter.fail(ip, this.now());
+            this.countBadLink();
             this.sendJson(res, 401, { error: 'unauthorized' });
             return null;
         }
@@ -441,7 +507,7 @@ export class GuestApi {
                 items: await this.buildItems(auth.share),
             });
         } else if (name === 'set') {
-            await this.handleSet(req, res, auth.share);
+            await this.handleSet(req, res, auth.share, auth.codeId);
         } else {
             this.handleStream(req, res, auth.share, auth.codeId);
         }
@@ -456,6 +522,7 @@ export class GuestApi {
         const ipLimit = this.codeIpLimiter.check(ipKey, this.now());
         const shareLimit = this.codeShareLimiter.check(share.id, this.now());
         if (!ipLimit.allowed || !shareLimit.allowed) {
+            this.record('blocked', req, share, undefined, { reason: 'code' });
             this.tooMany(
                 res,
                 Math.max(ipLimit.allowed ? 0 : ipLimit.retryAfterMs, shareLimit.allowed ? 0 : shareLimit.retryAfterMs),
@@ -467,6 +534,7 @@ export class GuestApi {
         if (!isValidCode(code)) {
             this.codeIpLimiter.fail(ipKey, this.now());
             this.codeShareLimiter.fail(share.id, this.now());
+            this.record('wrong-code', req, share);
             this.sendJson(res, 401, { error: 'wrong-code' });
             return;
         }
@@ -480,6 +548,7 @@ export class GuestApi {
         if (matched === undefined) {
             this.codeIpLimiter.fail(ipKey, this.now());
             this.codeShareLimiter.fail(share.id, this.now());
+            this.record('wrong-code', req, share);
             this.sendJson(res, 401, { error: 'wrong-code' });
             return;
         }
@@ -487,7 +556,12 @@ export class GuestApi {
         this.sendJson(res, 200, { session: this.createSession(share, matched) });
     }
 
-    private async handleSet(req: HttpRequest, res: ServerResponse, share: Share): Promise<void> {
+    private async handleSet(
+        req: HttpRequest,
+        res: ServerResponse,
+        share: Share,
+        codeId: string | undefined,
+    ): Promise<void> {
         const body = await this.readJson(req);
         if (!body || typeof body.key !== 'string') {
             this.sendJson(res, 400, { error: 'bad-request' });
@@ -501,6 +575,11 @@ export class GuestApi {
         }
         const check = checkWrite(resolved.access, body.value);
         if (!check.ok) {
+            this.record('refused', req, share, codeId, {
+                stateId: item.id,
+                value: JSON.stringify(body.value),
+                reason: check.reason,
+            });
             this.sendJson(res, check.reason === 'not-writable' ? 403 : 400, { error: check.reason });
             return;
         }
@@ -518,6 +597,7 @@ export class GuestApi {
             const ipLimit = this.pinIpLimiter.check(ipKey, this.now());
             const shareLimit = this.pinShareLimiter.check(shareKey, this.now());
             if (!ipLimit.allowed || !shareLimit.allowed) {
+                this.record('blocked', req, share, codeId, { stateId: item.id, reason: 'pin' });
                 this.tooMany(
                     res,
                     Math.max(
@@ -530,12 +610,14 @@ export class GuestApi {
             if (!(await verifyCode(body.pin, item.pinHash))) {
                 this.pinIpLimiter.fail(ipKey, this.now());
                 this.pinShareLimiter.fail(shareKey, this.now());
+                this.record('wrong-pin', req, share, codeId, { stateId: item.id });
                 this.sendJson(res, 403, { error: 'wrong-pin' });
                 return;
             }
             this.pinIpLimiter.reset(ipKey);
         }
         await this.backend.setState(item.id, check.value);
+        this.record('set', req, share, codeId, { stateId: item.id, value: String(check.value) });
         this.sendJson(res, 200, { ok: true });
     }
 

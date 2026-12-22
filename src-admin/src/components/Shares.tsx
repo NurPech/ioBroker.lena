@@ -13,11 +13,12 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
-import { Add, Autorenew, Block, Delete, Edit, Refresh, Replay } from '@mui/icons-material';
+import { Add, Autorenew, Block, Delete, Edit, History, Refresh, Replay } from '@mui/icons-material';
 import { DialogConfirm, I18n } from '@iobroker/gui-components';
 
 import { buildLink, isError, type ErrorAnswer, type ListAnswer, type ShareSummary } from './api';
 import LinkDialog from './LinkDialog';
+import LogDialog from './LogDialog';
 import ShareDialog, { type UiContext } from './ShareDialog';
 
 interface SharesProps {
@@ -73,6 +74,7 @@ export default function Shares(props: SharesProps): React.JSX.Element {
     const [problems, setProblems] = useState<string[]>([]);
     const [error, setError] = useState('');
     const [editing, setEditing] = useState<ShareSummary | null | undefined>(undefined);
+    const [logOf, setLogOf] = useState<ShareSummary | null>(null);
     const [shown, setShown] = useState<Shown | null>(null);
     const [base, setBase] = useState('');
     const [confirm, setConfirm] = useState<{ text: string; action: () => Promise<void> } | null>(null);
@@ -218,6 +220,13 @@ export default function Shares(props: SharesProps): React.JSX.Element {
                                 >
                                     <IconButton
                                         size="small"
+                                        title={I18n.t('Log')}
+                                        onClick={() => setLogOf(share)}
+                                    >
+                                        <History />
+                                    </IconButton>
+                                    <IconButton
+                                        size="small"
                                         title={I18n.t('Edit')}
                                         onClick={() => setEditing(share)}
                                     >
@@ -281,6 +290,14 @@ export default function Shares(props: SharesProps): React.JSX.Element {
                             showLink(share.name, token);
                         }
                     }}
+                />
+            ) : null}
+            {logOf ? (
+                <LogDialog
+                    ui={ui}
+                    instance={instance}
+                    share={logOf}
+                    onClose={() => setLogOf(null)}
                 />
             ) : null}
             {shown ? (

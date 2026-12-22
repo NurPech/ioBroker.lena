@@ -61,5 +61,19 @@
     "trustedProxiesHelp": "Adresy IP lub sieci odwrotnego proxy albo tunelu, rozdzielone przecinkami, np. 127.0.0.1, 10.0.0.0/24. Tylko od nich używany jest adres gościa z X-Forwarded-For. Puste: brak proxy.",
     "revoked": "odwołane",
     "webInstance": "Instancja web",
-    "webInstanceHelp": "Instancja web udostępniająca LENA, np. web.0. Użyj *, aby wybrać wszystkie instancje web."
+    "webInstanceHelp": "Instancja web udostępniająca LENA, np. web.0. Użyj *, aby wybrać wszystkie instancje web.",
+    "Log": "Dziennik",
+    "Log of \"%s\"": "Dziennik „%s”",
+    "Nothing logged yet": "Nic jeszcze nie zapisano",
+    "Time": "Czas",
+    "Event": "Zdarzenie",
+    "State": "Stan",
+    "Value": "Wartość",
+    "Network": "Sieć",
+    "Requests with a wrong link (all shares, last 30 days): %s": "Żądania z błędnym linkiem (wszystkie udostępnienia, ostatnie 30 dni): %s",
+    "event_set": "przełączono",
+    "event_refused": "odrzucono",
+    "event_wrong-code": "błędny kod",
+    "event_wrong-pin": "błędny PIN",
+    "event_blocked": "zablokowano: zbyt wiele prób"
 }

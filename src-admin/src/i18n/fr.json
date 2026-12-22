@@ -61,5 +61,19 @@
     "trustedProxiesHelp": "Adresses IP ou réseaux de votre proxy inverse ou tunnel, séparés par des virgules, p. ex. 127.0.0.1, 10.0.0.0/24. L’adresse de l’invité dans X-Forwarded-For n’est utilisée que s’ils l’envoient. Vide : aucun proxy.",
     "revoked": "révoqué",
     "webInstance": "Instance web",
-    "webInstanceHelp": "Instance web qui sert LENA, p. ex. web.0. Utilisez * pour toutes les instances web."
+    "webInstanceHelp": "Instance web qui sert LENA, p. ex. web.0. Utilisez * pour toutes les instances web.",
+    "Log": "Journal",
+    "Log of \"%s\"": "Journal de « %s »",
+    "Nothing logged yet": "Rien d’enregistré pour le moment",
+    "Time": "Heure",
+    "Event": "Événement",
+    "State": "État",
+    "Value": "Valeur",
+    "Network": "Réseau",
+    "Requests with a wrong link (all shares, last 30 days): %s": "Requêtes avec un lien erroné (tous les partages, 30 derniers jours) : %s",
+    "event_set": "commuté",
+    "event_refused": "refusé",
+    "event_wrong-code": "code erroné",
+    "event_wrong-pin": "PIN erroné",
+    "event_blocked": "bloqué : trop de tentatives"
 }

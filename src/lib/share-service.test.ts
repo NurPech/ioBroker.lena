@@ -35,6 +35,14 @@ class MemoryStore implements ShareStore {
     public getObject(id: string): Promise<ObjectInfo | null> {
         return Promise.resolve(this.objects[id] ?? null);
     }
+    public readonly removedLogs: string[] = [];
+    public getLog(): ReturnType<ShareStore['getLog']> {
+        return Promise.resolve({ entries: [], badLinks: 2 });
+    }
+    public removeLog(shareId: string): Promise<void> {
+        this.removedLogs.push(shareId);
+        return Promise.resolve();
+    }
 }
 
 describe('ShareService', () => {
@@ -45,6 +53,13 @@ describe('ShareService', () => {
     beforeEach(() => {
         store = new MemoryStore();
         service = new ShareService(store, 'lena.0', () => NOW);
+    });
+
+    it('answers the log of a share and forgets it with the share', async () => {
+        assert.deepEqual(await ask('getLog', { id: 'x' }), { entries: [], badLinks: 2 });
+        const created = await ask('createShare', { name: 'a', expiresAt: NOW + HOUR, items: [] });
+        await ask('deleteShare', { id: created.share.id });
+        assert.deepEqual(store.removedLogs, [created.share.id]);
     });
 
     it('answers help with the commands, and refuses unknown commands', async () => {

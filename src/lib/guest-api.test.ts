@@ -37,6 +37,10 @@ class FakeBackend implements Backend {
         this.sets.push({ id, val });
         return Promise.resolve();
     }
+    public readonly reports: { command: string; message: any }[] = [];
+    public report(_instance: string, command: string, message: object): void {
+        this.reports.push({ command, message });
+    }
     public subscribe(id: string): Promise<void> {
         this.subscribed.add(id);
         return Promise.resolve();
@@ -265,6 +269,23 @@ describe('GuestApi', () => {
             }
             assert.equal(await view('198.51.100.1', buildToken('anna', secret)), 429);
             assert.equal(await view('198.51.100.2', buildToken('anna', secret)), 200);
+        });
+
+        it('reports switching with a censored address, and wrong links only as a number', async () => {
+            await call('GET', '/lena/api/view', { token: buildToken('anna', createSecret()) });
+            await call('POST', '/lena/api/set', { body: { key: itemKey('anna', LAMP), value: true } });
+            await call('POST', '/lena/api/set', { body: { key: itemKey('anna', LAMP), value: 'x' } });
+            api.unload();
+            assert.deepEqual(
+                backend.reports.map(r => [r.command, r.message.event, r.message.stateId, r.message.value]),
+                [
+                    ['logEvent', 'set', LAMP, 'true'],
+                    ['logEvent', 'refused', LAMP, '"x"'],
+                    ['logBadLinks', undefined, undefined, undefined],
+                ],
+            );
+            assert.match(backend.reports[0].message.ip, /^127\.0\.0\.0\/\d+$/);
+            assert.deepEqual(backend.reports[2].message, { count: 1 });
         });
 
         it('only knows the documented endpoints and methods', async () => {

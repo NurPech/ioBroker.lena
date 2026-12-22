@@ -61,5 +61,19 @@
     "trustedProxiesHelp": "IP-adressen of netwerken van je reverse proxy of tunnel, gescheiden door komma’s, bijv. 127.0.0.1, 10.0.0.0/24. Alleen van deze wordt het adres van de gast uit X-Forwarded-For gebruikt. Leeg: geen proxy.",
     "revoked": "ingetrokken",
     "webInstance": "Web-instantie",
-    "webInstanceHelp": "Web-instantie die LENA aanbiedt, bijv. web.0. Gebruik * voor alle web-instanties."
+    "webInstanceHelp": "Web-instantie die LENA aanbiedt, bijv. web.0. Gebruik * voor alle web-instanties.",
+    "Log": "Logboek",
+    "Log of \"%s\"": "Logboek van \"%s\"",
+    "Nothing logged yet": "Nog niets vastgelegd",
+    "Time": "Tijd",
+    "Event": "Gebeurtenis",
+    "State": "Datapunt",
+    "Value": "Waarde",
+    "Network": "Netwerk",
+    "Requests with a wrong link (all shares, last 30 days): %s": "Verzoeken met een verkeerde link (alle shares, laatste 30 dagen): %s",
+    "event_set": "geschakeld",
+    "event_refused": "geweigerd",
+    "event_wrong-code": "verkeerde code",
+    "event_wrong-pin": "verkeerde PIN",
+    "event_blocked": "geblokkeerd: te veel pogingen"
 }

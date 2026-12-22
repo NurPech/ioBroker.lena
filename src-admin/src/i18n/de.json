@@ -61,5 +61,19 @@
     "trustedProxiesHelp": "IP-Adressen oder Netze deines Reverse Proxys oder Tunnels, durch Kommas getrennt, z. B. 127.0.0.1, 10.0.0.0/24. Nur von diesen wird die Gast-Adresse aus X-Forwarded-For verwendet. Leer: kein Proxy.",
     "revoked": "widerrufen",
     "webInstance": "Web-Instanz",
-    "webInstanceHelp": "Web-Instanz, die LENA ausliefert, z. B. web.0. * steht für alle Web-Instanzen."
+    "webInstanceHelp": "Web-Instanz, die LENA ausliefert, z. B. web.0. * steht für alle Web-Instanzen.",
+    "Log": "Protokoll",
+    "Log of \"%s\"": "Protokoll von \"%s\"",
+    "Nothing logged yet": "Noch nichts protokolliert",
+    "Time": "Zeit",
+    "Event": "Ereignis",
+    "State": "Datenpunkt",
+    "Value": "Wert",
+    "Network": "Netz",
+    "Requests with a wrong link (all shares, last 30 days): %s": "Anfragen mit falschem Link (alle Freigaben, letzte 30 Tage): %s",
+    "event_set": "geschaltet",
+    "event_refused": "abgelehnt",
+    "event_wrong-code": "falscher Code",
+    "event_wrong-pin": "falsche PIN",
+    "event_blocked": "gesperrt: zu viele Versuche"
 }

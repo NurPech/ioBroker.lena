@@ -61,5 +61,19 @@
     "trustedProxiesHelp": "Direcciones IP o redes de su proxy inverso o túnel, separadas por comas, p. ej. 127.0.0.1, 10.0.0.0/24. Solo desde ellos se usa la dirección del invitado en X-Forwarded-For. Vacío: sin proxy.",
     "revoked": "revocado",
     "webInstance": "Instancia web",
-    "webInstanceHelp": "Instancia web que sirve LENA, p. ej. web.0. Usa * para todas las instancias web."
+    "webInstanceHelp": "Instancia web que sirve LENA, p. ej. web.0. Usa * para todas las instancias web.",
+    "Log": "Registro",
+    "Log of \"%s\"": "Registro de \"%s\"",
+    "Nothing logged yet": "Todavía no hay nada registrado",
+    "Time": "Hora",
+    "Event": "Evento",
+    "State": "Estado",
+    "Value": "Valor",
+    "Network": "Red",
+    "Requests with a wrong link (all shares, last 30 days): %s": "Peticiones con un enlace erróneo (todos los accesos, últimos 30 días): %s",
+    "event_set": "conmutado",
+    "event_refused": "rechazado",
+    "event_wrong-code": "código erróneo",
+    "event_wrong-pin": "PIN erróneo",
+    "event_blocked": "bloqueado: demasiados intentos"
 }

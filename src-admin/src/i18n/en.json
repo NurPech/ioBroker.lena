@@ -61,5 +61,19 @@
     "trustedProxies": "Trusted proxies",
     "trustedProxiesHelp": "IP addresses or networks of your reverse proxy or tunnel, separated by commas, e.g. 127.0.0.1, 10.0.0.0/24. Only from them the guest address in X-Forwarded-For is used. Empty: no proxy.",
     "This state does not exist": "This state does not exist",
-    "Guests can only see this state, it cannot be changed": "Guests can only see this state, it cannot be changed"
+    "Guests can only see this state, it cannot be changed": "Guests can only see this state, it cannot be changed",
+    "Log": "Log",
+    "Log of \"%s\"": "Log of \"%s\"",
+    "Nothing logged yet": "Nothing logged yet",
+    "Time": "Time",
+    "Event": "Event",
+    "State": "State",
+    "Value": "Value",
+    "Network": "Network",
+    "Requests with a wrong link (all shares, last 30 days): %s": "Requests with a wrong link (all shares, last 30 days): %s",
+    "event_set": "switched",
+    "event_refused": "refused",
+    "event_wrong-code": "wrong code",
+    "event_wrong-pin": "wrong PIN",
+    "event_blocked": "blocked: too many attempts"
 }

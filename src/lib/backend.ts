@@ -69,6 +69,14 @@ export interface Backend {
      */
     subscribeObject(id: string): Promise<void>;
     /**
+     * Sends something for the log to the LENA instance, without waiting for an answer
+     *
+     * @param instance The LENA instance, e.g. `lena.0`
+     * @param command The command
+     * @param message Its message
+     */
+    report(instance: string, command: 'logEvent' | 'logBadLinks', message: object): void;
+    /**
      * Starts a timer
      *
      * @param callback Called when the time is over
@@ -187,6 +195,9 @@ export function createAdapterBackend(adapter: ioBroker.Adapter): Backend {
         },
         async subscribeObject(id) {
             await adapter.subscribeForeignObjectsAsync(id);
+        },
+        report(instance, command, message) {
+            adapter.sendTo(instance, command, message);
         },
         setTimeout: (callback, ms) => adapter.setTimeout(callback, ms),
         clearTimeout: timer => adapter.clearTimeout(timer as ioBroker.Timeout | undefined),
