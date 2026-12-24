@@ -50,7 +50,7 @@ Open the settings of the LENA instance.
 | --- | --- |
 | Web instance | The `web` instance that serves LENA, chosen from the existing ones, or all of them. |
 | Public address | The address your guests use to reach the web instance, e.g. `https://home.example.org`. It is used for links and QR codes. Empty: the address is worked out from the web instance. |
-| Trusted proxies | IP addresses or networks of your reverse proxy or tunnel, e.g. `127.0.0.1, 10.0.0.0/24`. Only requests from them may name the address of the guest in `X-Forwarded-For`. |
+| Trusted proxies | IP addresses or networks of your reverse proxy or tunnel, e.g. `127.0.0.1, ::1, 10.0.0.0/24` (`127.0.0.1` and `::1` for a proxy on the same machine). Only requests from them may name the address of the guest in `X-Forwarded-For`. |
 
 The links must be reachable from outside, so put the web instance behind HTTPS (reverse proxy, VPN or a tunnel). The admin
 warns when the link is plain `http`.
@@ -117,6 +117,8 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (m1kad0) log: new filter "All failed attempts", all types can be chosen at any time
 ### 0.1.0 (2026-12-22)
 * (m1kad0) the adapter title is `LENA` in all languages, the descriptions keep "Lightweight Ephemeral Named Access" as the English name of the acronym
 * (m1kad0) new setting "Trusted proxies": behind a reverse proxy or tunnel the rate limits count the address of each guest
