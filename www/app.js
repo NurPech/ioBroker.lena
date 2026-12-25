@@ -579,15 +579,24 @@
         }
         head.append(name);
 
-        if (item.type === 'boolean' && item.writable) {
+        const unknown = item.value === null || item.value === undefined;
+        if (item.type === 'boolean' && item.writable && unknown) {
+            // a switch would have to guess what a click means, so the guest says it
+            card.append(head);
+            const row = el('div', 'row');
+            for (const value of [true, false]) {
+                const button = el('button', '', value ? t('on') : t('off'));
+                button.setAttribute('aria-label', `${item.name}: ${button.textContent}`);
+                button.addEventListener('click', () => send(item, value));
+                row.append(button);
+            }
+            card.append(row);
+        } else if (item.type === 'boolean' && item.writable) {
             const toggle = el('button', 'switch');
             toggle.setAttribute('role', 'switch');
             toggle.setAttribute('aria-label', item.name);
             toggle.setAttribute('aria-checked', String(!!item.value));
             toggle.addEventListener('click', () => send(item, toggle.getAttribute('aria-checked') !== 'true'));
-            if (item.value === null || item.value === undefined) {
-                head.append(el('span', 'value', '–'));
-            }
             head.append(toggle);
             card.append(head);
         } else if (item.type === 'boolean') {
