@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "lena",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "news": {
+      "0.1.5": {
+        "en": "guest page: a switch without a known value offers \"On\" and \"Off\" instead of guessing\nthe README explains which value a guest sees",
+        "de": "Gästeseite: Ein Schalter ohne bekannten Wert bietet „An“ und „Aus“ an, statt zu raten\ndie README erklärt, welchen Wert ein Gast sieht",
+        "ru": "гостевая страница: переключатель без известного значения предлагает «Вкл.» и «Выкл.» вместо того, чтобы угадывать\nв README объясняется, какое значение видит гость",
+        "pt": "página do convidado: um interruptor sem valor conhecido oferece “Ligado” e “Desligado” em vez de adivinhar\no README explica que valor um convidado vê",
+        "nl": "gastenpagina: een schakelaar zonder bekende waarde biedt „Aan” en „Uit” in plaats van te raden\nde README legt uit welke waarde een gast ziet",
+        "fr": "page invité : un interrupteur sans valeur connue propose « Allumé » et « Éteint » au lieu de deviner\nle README explique quelle valeur voit un invité",
+        "it": "pagina ospite: un interruttore senza valore noto offre «Acceso» e «Spento» invece di indovinare\nil README spiega quale valore vede un ospite",
+        "es": "página de invitados: un interruptor sin valor conocido ofrece «Encendido» y «Apagado» en lugar de adivinar\nel README explica qué valor ve un invitado",
+        "pl": "strona gościa: przełącznik bez znanej wartości oferuje „Wł.” i „Wył.” zamiast zgadywać\nREADME wyjaśnia, jaką wartość widzi gość",
+        "uk": "гостьова сторінка: перемикач без відомого значення пропонує «Увімк.» та «Вимк.» замість вгадування\nREADME пояснює, яке значення бачить гість",
+        "zh-cn": "访客页面：没有已知值的开关会提供“开”和“关”按钮，而不是进行猜测\nREADME 说明了访客看到的是哪个值"
+      },
       "0.1.4": {
         "en": "corrected wrong translations in the version news",
         "de": "falsche Übersetzungen in den Versionshinweisen korrigiert",
@@ -80,19 +93,6 @@
         "pl": "strona gościa: suwak ma widoczny kciuk i wypełniony utwór, przyciski reagują na dotknięcie",
         "uk": "гостьова сторінка: повзунок має видимий великий палець і заповнений трек, кнопки реагують на натискання",
         "zh-cn": "访客页面：滑块具有可见的滑块和填充的轨道，按钮会对点击做出反应"
-      },
-      "0.0.1": {
-        "en": "initial release\nadmin: manage shares (create, change, switch off, new link, delete), link and QR code shown once, `publicUrl` setting",
-        "de": "erste Version\nAdmin: Shares verwalten (Link erstellen, ändern, abschalten, löschen), Link und QR Code einmalig, `publicURL`-Einstellung",
-        "ru": "первоначальный релиз\nadmin: управление ссылками (создание, изменение, отключение, создание новой ссылки, удаление), однократное отображение ссылки и QR-кода, настройка `publicUrl`",
-        "pt": "versão inicial\nadmin: gerencie compartilhamentos (crie, altere, apague), link e código QR exibidos uma vez, `publicUrl`",
-        "nl": "eerste uitgave\nadmin: shares beheren (aanmaken, wijzigen, uitschakelen, nieuwe link, verwijderen), link en QR-code worden één keer weergegeven, instelling `PublicURL`",
-        "fr": "sortie initiale\nadmin : gérer les partages (créer, modifier, désactiver, créer un lien, supprimer), affichage unique du lien et du code QR, réglage « PublicURL »",
-        "it": "prima versione\nadmin: gestisce le condivisioni (crea, modifica, disattiva, elimina), link e QR code, impostazione `PublicURL`",
-        "es": "versión inicial\nadmin: gestionar acciones (crear, cambiar, apagar, nuevo enlace, eliminar), enlace y código QR mostrados una vez, ajuste `PublicUrl`",
-        "pl": "wstępne wydanie\nadmin: zarządzanie udziałami (tworzenie, zmianę, wyłączanie, nowe łącze, usuwanie), link i kod QR wyświetlany raz, ustawienie `PublicURL`",
-        "uk": "первинний випуск\nadmin: керуйте спільними ресурсами (створення, зміна, вимкнення, нове посилання, видалення), посилання та QR-код показані один раз, налаштування `publicURL`",
-        "zh-cn": "初始版本\n管理员：管理共享（创建、更改、关闭、新链接、删除），链接和二维码仅显示一次，`publicURL`设置"
       }
     },
     "titleLang": {
