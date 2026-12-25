@@ -100,8 +100,6 @@ interface Stream {
     share: Share;
     /** The login code the stream was opened with, if the share has codes */
     codeId: string | undefined;
-    /** State ID by key */
-    keys: Map<string, string>;
     expiryTimer: unknown;
     closed: boolean;
 }
@@ -221,7 +219,6 @@ export class GuestApi {
             }
             const changed = JSON.stringify(fresh.items) !== JSON.stringify(stream.share.items);
             stream.share = fresh;
-            stream.keys = this.keysOf(fresh);
             this.scheduleExpiry(stream);
             if (changed) {
                 this.writeEvent(stream, 'reload', {});
@@ -669,7 +666,7 @@ export class GuestApi {
             Connection: 'keep-alive',
             'X-Accel-Buffering': 'no',
         });
-        const stream: Stream = { res, share, codeId, keys: this.keysOf(share), expiryTimer: undefined, closed: false };
+        const stream: Stream = { res, share, codeId, expiryTimer: undefined, closed: false };
         this.streams.add(stream);
         this.scheduleExpiry(stream);
         if (this.pingTimer === undefined) {
@@ -682,10 +679,6 @@ export class GuestApi {
         res.on('close', () => this.endStream(stream, false));
         this.write(stream, 'retry: 3000\n\n');
         this.writeEvent(stream, 'ready', {});
-    }
-
-    private keysOf(share: Share): Map<string, string> {
-        return new Map(share.items.map(i => [itemKey(share.id, i.id), i.id]));
     }
 
     private write(stream: Stream, text: string): void {
