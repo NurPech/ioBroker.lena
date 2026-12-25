@@ -54,7 +54,6 @@
     "Without a login code everybody with the link gets in. With codes, every guest needs one.": "Senza codice di accesso entra chiunque abbia il link. Con i codici, ogni ospite ne ha bisogno di uno.",
     "active": "attiva",
     "expired": "scaduta",
-    "lena adapter settings": "Impostazioni dell'adattatore per lena",
     "publicUrl": "Indirizzo pubblico",
     "publicUrlHelp": "Indirizzo con cui gli ospiti raggiungono l'istanza web, ad es. https://home.example.org. Usato per link e codici QR. Vuoto: ricavato dall'istanza web.",
     "trustedProxies": "Proxy attendibili",

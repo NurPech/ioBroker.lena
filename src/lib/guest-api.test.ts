@@ -615,6 +615,26 @@ describe('GuestApi', () => {
             stream.close();
         });
 
+        it('shows a change of a device only when it is confirmed', async () => {
+            const stream = await openStream();
+            await stream.next();
+            api.onStateChange(THERMO, { val: 22, ts: 5000, ack: false, from: 'x', lc: 5000 });
+            api.onStateChange(THERMO, { val: 23, ts: 6000, ack: true, from: 'x', lc: 6000 });
+            assert.match(await stream.next(), /"value":23/);
+            stream.close();
+        });
+
+        it('shows every change of a state of the user, which nothing confirms', async () => {
+            const id = '0_userdata.0.note';
+            backend.objects.set(id, stateObject({ type: 'number', name: 'Note' }));
+            api.setShares([makeShare({ items: [{ id, mode: 'read' }] })]);
+            const stream = await openStream();
+            await stream.next();
+            api.onStateChange(id, { val: 7, ts: 5000, ack: false, from: 'x', lc: 5000 });
+            assert.match(await stream.next(), /"value":7/);
+            stream.close();
+        });
+
         it('ends the stream at once when the share is revoked', async () => {
             const stream = await openStream();
             await stream.next();

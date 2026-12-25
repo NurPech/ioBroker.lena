@@ -54,7 +54,6 @@
     "Without a login code everybody with the link gets in. With codes, every guest needs one.": "Без кода входа войти может любой, у кого есть ссылка. С кодами код нужен каждому гостю.",
     "active": "активен",
     "expired": "истёк",
-    "lena adapter settings": "Настройки адаптера для lena",
     "publicUrl": "Публичный адрес",
     "publicUrlHelp": "Адрес, по которому гости попадают на веб-экземпляр, например https://home.example.org. Используется для ссылок и QR-кодов. Пусто: определяется по веб-экземпляру.",
     "trustedProxies": "Доверенные прокси",

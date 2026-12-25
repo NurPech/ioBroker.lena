@@ -54,7 +54,6 @@
     "Without a login code everybody with the link gets in. With codes, every guest needs one.": "没有登录码时，任何拿到链接的人都能进入。设置登录码后，每位访客都需要一个。",
     "active": "有效",
     "expired": "已过期",
-    "lena adapter settings": "lena的适配器设置",
     "publicUrl": "公共地址",
     "publicUrlHelp": "访客访问 Web 实例所用的地址，例如 https://home.example.org。用于链接和二维码。留空：从 Web 实例推断。",
     "trustedProxies": "受信任的代理",

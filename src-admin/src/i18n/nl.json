@@ -54,7 +54,6 @@
     "Without a login code everybody with the link gets in. With codes, every guest needs one.": "Zonder inlogcode komt iedereen met de link binnen. Met codes heeft elke gast er een nodig.",
     "active": "actief",
     "expired": "verlopen",
-    "lena adapter settings": "Adapterinstellingen voor lena",
     "publicUrl": "Openbaar adres",
     "publicUrlHelp": "Adres waarmee gasten de webinstantie bereiken, bijv. https://home.example.org. Gebruikt voor links en QR-codes. Leeg: afgeleid van de webinstantie.",
     "trustedProxies": "Vertrouwde proxy’s",
