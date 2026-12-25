@@ -36,6 +36,9 @@ const KIND: Record<LogEntry['event'], string> = {
     'bad-link': 'kind_badLink',
 };
 
+/** Filter value for every kind except what guests switched */
+const FAILURES = 'failures';
+
 function action(entry: LogEntry): string {
     switch (entry.event) {
         case 'set':
@@ -122,7 +125,11 @@ export default function Log(props: LogProps): React.JSX.Element {
     useEffect(load, [load]);
 
     const all = entries ?? [];
-    const kinds = new Map(all.map(e => [KIND[e.event], I18n.t(KIND[e.event])]));
+    // all kinds are offered, also those without an entry, so one knows that the filter exists
+    const kinds = new Map([
+        [FAILURES, I18n.t('All failed attempts')],
+        ...[...new Set(Object.values(KIND))].map(value => [value, I18n.t(value)] as const),
+    ]);
     const shares = new Map(all.filter(e => e.shareId).map(e => [e.shareId!, e.share ?? e.shareId!]));
     // a share without an entry can be preselected, the list has to know it
     if (share && !shares.has(share)) {
@@ -130,7 +137,10 @@ export default function Log(props: LogProps): React.JSX.Element {
     }
     const codes = new Map(all.filter(e => e.code).map(e => [e.code!, e.code!]));
     const shown = all.filter(
-        e => (!kind || KIND[e.event] === kind) && (!share || e.shareId === share) && (!code || e.code === code),
+        e =>
+            (!kind || (kind === FAILURES ? e.event !== 'set' : KIND[e.event] === kind)) &&
+            (!share || e.shareId === share) &&
+            (!code || e.code === code),
     );
 
     return (
