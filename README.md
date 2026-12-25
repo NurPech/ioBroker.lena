@@ -117,7 +117,7 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.4 (2026-12-25)
 * (m1kad0) corrected wrong translations in the version news
 
 ### 0.1.3 (2026-12-25)
@@ -138,9 +138,6 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 * (m1kad0) the PIN dialog of the guest page no longer opens again after confirming with Enter
 * (m1kad0) the web instance is chosen from a list in the settings
 * (m1kad0) new tab "Log": what guests switched and which attempts were refused, with censored IP addresses
-
-### 0.0.2 (2026-12-20)
-* (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap
 
 Older changelog entries are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

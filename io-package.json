@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "lena",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "news": {
+      "0.1.4": {
+        "en": "corrected wrong translations in the version news",
+        "de": "falsche Übersetzungen in den Versionshinweisen korrigiert",
+        "ru": "исправлены неверные переводы в описаниях версий",
+        "pt": "corrigidas traduções erradas nas notas de versão",
+        "nl": "foute vertalingen in de versie-informatie gecorrigeerd",
+        "fr": "correction de traductions erronées dans les notes de version",
+        "it": "corrette le traduzioni errate nelle note di versione",
+        "es": "corregidas traducciones erróneas en las notas de versión",
+        "pl": "poprawiono błędne tłumaczenia w informacjach o wersjach",
+        "uk": "виправлено неправильні переклади в описах версій",
+        "zh-cn": "修正了版本说明中的错误翻译"
+      },
       "0.1.3": {
         "en": "while a device has not confirmed a command, guests keep seeing the value from before, also after a reload",
         "de": "Solange ein Gerät einen Befehl noch nicht bestätigt hat, sehen Gäste weiterhin den vorherigen Wert, auch nach dem Neuladen",
