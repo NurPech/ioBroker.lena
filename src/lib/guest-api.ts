@@ -35,6 +35,12 @@ const BAD_LINK_REPORT_MS = 60_000;
 /** Most networks with wrong links that are told apart in one report */
 const MAX_BAD_LINK_SOURCES = 100;
 
+/**
+ * States that scripts and users write, often without `ack`. Nothing confirms them, so every change is shown. An alias
+ * can point to such a state.
+ */
+const WITHOUT_ACK = ['0_userdata.', 'javascript.', 'alias.'];
+
 /** The networks of this server, for the censored addresses of the log */
 function ownNetworks(): LocalNetwork[] {
     return Object.values(networkInterfaces())
@@ -220,6 +226,10 @@ export class GuestApi {
      */
     public onStateChange(id: string, state: ioBroker.State | null | undefined): void {
         if (!this.interest.has(id)) {
+            return;
+        }
+        // a command that the device has not confirmed yet is not its value
+        if (state && !state.ack && !WITHOUT_ACK.some(prefix => id.startsWith(prefix))) {
             return;
         }
         this.pushState(id, state).catch(err => this.backend.log.debug(`Cannot push ${id}: ${String(err)}`));
