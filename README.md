@@ -117,6 +117,9 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (m1kad0) corrected wrong translations in the version news
+
 ### 0.1.3 (2026-12-25)
 * (m1kad0) while a device has not confirmed a command, guests keep seeing the value from before, also after a reload
 
