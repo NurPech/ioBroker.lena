@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "lena",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "news": {
+      "0.1.2": {
+        "en": "the guest page is translated into all ioBroker languages\nguests see a change of a device only when the device has confirmed it\ncorrected the title of the settings page",
+        "de": "Die Gastseite ist in alle ioBroker-Sprachen übersetzt\nGäste sehen einen Gerätewechsel erst, wenn das Gerät ihn bestätigt\nTitel der Einstellungsseite korrigiert",
+        "ru": "гостевая страница переведена на все языки IOBroker\nгости видят изменение устройства только тогда, когда устройство подтвердит это\nисправлен заголовок страницы настроек",
+        "pt": "a guest page é traduzida em todos os idiomas do IOBroker\nos hóspedes só veem uma mudança de dispositivo após a confirmação\ncorrigiu o título da página de ajustes",
+        "nl": "de gastpagina is vertaald in alle talen van IOBroker\ngasten zien alleen een wijziging van een apparaat als het apparaat dit heeft bevestigd\nheeft de titel van de instellingenpagina gecorrigeerd",
+        "fr": "la page d'accueil est traduite dans toutes les langues d'IObroker\nles clients ne voient un appareil changé que s'il l'a confirmé\na corrigé le titre de la page des paramètres",
+        "it": "la guest page è tradotta in tutte le lingue di IOBroker\ngli ospiti vedono un cambio di dispositivo solo dopo averlo confermato\ncorretto il titolo delle impostazioni",
+        "es": "la página de invitados está traducida a todos los idiomas de IOBroker\nlos huéspedes ven un cambio de dispositivo solo cuando lo ha confirmado\ncorrigió el título de la página de ajustes",
+        "pl": "strona gościa jest przetłumaczona na wszystkie języki ioBroker\nGoście widzą zmianę urządzenia tylko wtedy, gdy urządzenie ją potwierdziło\npoprawiono tytuł strony ustawień",
+        "uk": "гостьова сторінка перекладена на всі мови IObroker\nгості бачать зміну пристрою лише тоді, коли пристрій підтвердив це\nвиправлено заголовок сторінки налаштувань",
+        "zh-cn": "访客页面已翻译成所有 IOBroker 语言\n只有在设备确认后，访客才会看到设备的更换\n更正了设置页面的标题"
+      },
       "0.1.1": {
         "en": "log: new filter \"All failed attempts\", all types can be chosen at any time",
         "de": "log: neuer Filter „Alle Fehlversuche“, alle Typen jederzeit wählbar",

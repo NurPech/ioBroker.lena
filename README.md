@@ -117,10 +117,11 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.2 (2026-12-25)
 * (m1kad0) the guest page is translated into all ioBroker languages
 * (m1kad0) guests see a change of a device only when the device has confirmed it
 * (m1kad0) corrected the title of the settings page
+
 ### 0.1.1 (2026-12-25)
 * (m1kad0) log: new filter "All failed attempts", all types can be chosen at any time
 
