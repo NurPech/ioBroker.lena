@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "lena",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "news": {
+      "0.1.3": {
+        "en": "while a device has not confirmed a command, guests keep seeing the value from before, also after a reload",
+        "de": "Solange ein Gerät keinen Befehl bestätigt hat, sehen Gäste den Wert von vorher, auch nach dem Laden",
+        "ru": "пока устройство не подтвердило команду, гости продолжают видеть значение команды как раньше, так и после перезагрузки",
+        "pt": "enquanto o dispositivo não confirma o comando, os hóspedes veem o valor antes e após a recarga",
+        "nl": "terwijl een apparaat een opdracht niet heeft bevestigd, blijven gasten de waarde van vroeger zien, ook na een herlaadbeurt",
+        "fr": "même si un appareil n'a pas confirmé une commande, les clients voient la valeur avant et après le rechargement",
+        "it": "mentre un dispositivo non conferma un comando, gli ospiti vedono il valore di prima, anche dopo",
+        "es": "mientras un dispositivo no confirme una orden, los huéspedes ven el valor de antes y después de recargar",
+        "pl": "podczas gdy urządzenie nie potwierdziło polecenia, goście widzą wartość z poprzedniej wersji, również po przeładowaniu",
+        "uk": "поки пристрій не підтвердив команду, гості продовжують бачити значення попереднього, також після перезавантаження",
+        "zh-cn": "当设备尚未确认命令时，访客会继续看到之前的值，也是在重新加载之后"
+      },
       "0.1.2": {
         "en": "the guest page is translated into all ioBroker languages\nguests see a change of a device only when the device has confirmed it\ncorrected the title of the settings page",
         "de": "Die Gastseite ist in alle ioBroker-Sprachen übersetzt\nGäste sehen eine Änderung an einem Gerät erst, wenn das Gerät sie bestätigt hat\nTitel der Einstellungsseite korrigiert",

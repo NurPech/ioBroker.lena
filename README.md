@@ -117,8 +117,9 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.3 (2026-12-25)
 * (m1kad0) while a device has not confirmed a command, guests keep seeing the value from before, also after a reload
+
 ### 0.1.2 (2026-12-25)
 * (m1kad0) the guest page is translated into all ioBroker languages
 * (m1kad0) guests see a change of a device only when the device has confirmed it
@@ -137,10 +138,6 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
 
 ### 0.0.2 (2026-12-20)
 * (m1kad0) guest page: the slider has a visible thumb and a filled track, buttons react to a tap
-
-### 0.0.1 (2026-12-20)
-* (m1kad0) initial release
-* (m1kad0) admin: manage shares (create, change, switch off, new link, delete), link and QR code shown once, `publicUrl` setting
 
 Older changelog entries are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 
