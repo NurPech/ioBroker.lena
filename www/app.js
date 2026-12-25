@@ -535,7 +535,13 @@
                 const fill = span > 0 ? ((Number(range.value) - item.min) / span) * 100 : 0;
                 range.style.setProperty('--fill', `${fill}%`);
             };
-            sync();
+            // without a known value the text stays "–" until the guest picks one, and there is nothing to step from
+            if (item.value === null || item.value === undefined) {
+                minus.disabled = true;
+                plus.disabled = true;
+            } else {
+                sync();
+            }
             range.addEventListener('input', sync);
             range.addEventListener('change', () => send(item, Number(range.value)));
             const nudge = delta => {
@@ -579,6 +585,9 @@
             toggle.setAttribute('aria-label', item.name);
             toggle.setAttribute('aria-checked', String(!!item.value));
             toggle.addEventListener('click', () => send(item, toggle.getAttribute('aria-checked') !== 'true'));
+            if (item.value === null || item.value === undefined) {
+                head.append(el('span', 'value', '–'));
+            }
             head.append(toggle);
             card.append(head);
         } else if (item.type === 'boolean') {

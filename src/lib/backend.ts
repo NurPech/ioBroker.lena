@@ -25,6 +25,8 @@ export interface StateValue {
     val: unknown;
     /** Time of the last change in ms since epoch */
     ts: number;
+    /** `false` for a command that nobody has confirmed yet */
+    ack: boolean;
 }
 
 /** Everything the guest API needs from ioBroker. The tests use a fake of it. */
@@ -182,7 +184,7 @@ export function createAdapterBackend(adapter: ioBroker.Adapter): Backend {
         },
         async getState(id) {
             const state = await adapter.getForeignStateAsync(id);
-            return state ? { val: state.val, ts: state.ts } : null;
+            return state ? { val: state.val, ts: state.ts, ack: state.ack } : null;
         },
         async setState(id, val) {
             await adapter.setForeignStateAsync(id, { val, ack: false });
