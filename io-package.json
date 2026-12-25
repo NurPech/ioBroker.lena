@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "lena",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "news": {
+      "0.1.1": {
+        "en": "log: new filter \"All failed attempts\", all types can be chosen at any time",
+        "de": "log: neuer Filter „Alle Fehlversuche“, alle Typen jederzeit wählbar",
+        "ru": "журнал: новый фильтр «Все неудачные попытки», все типы можно выбрать в любое время",
+        "pt": "log: novo filtro “Todas as tentativas falhadas”, a qualquer momento",
+        "nl": "log: nieuw filter „Alle mislukte pogingen”, alle typen kunnen op elk moment worden gekozen",
+        "fr": "log : nouveau filtre « Tentatives ratées », tous les types peuvent être choisis à tout moment",
+        "it": "log: nuovo filtro «Tentativi falliti», tutti i tipi sempre",
+        "es": "log: nuevo filtro «Todos los intentos fallidos», se pueden elegir todos los tipos",
+        "pl": "log: nowy filtr „Wszystkie nieudane próby”, wszystkie typy można wybrać w dowolnym momencie",
+        "uk": "log: новий фільтр «Усі невдалі спроби», всі типи можна вибрати в будь-який час",
+        "zh-cn": "日志：新过滤器 “所有失败的尝试”，可以随时选择所有类型"
+      },
       "0.1.0": {
         "en": "the adapter title is `LENA` in all languages, the descriptions keep \"Lightweight Ephemeral Named Access\" as the English name of the acronym\nnew setting \"Trusted proxies\": behind a reverse proxy or tunnel the rate limits count the address of each guest\nLENA requires `web` 9.3.0 or newer, older versions send guests to the login page\nthe PIN dialog of the guest page no longer opens again after confirming with Enter\nthe web instance is chosen from a list in the settings\nnew tab \"Log\": what guests switched and which attempts were refused, with censored IP addresses",
         "de": "Der Adaptertitel ist in allen Sprachen `LENA`, die Beschreibungen behalten „Lightweight Ephemeral Named Access“ als englische Langform der Abkürzung\nNeue Einstellung „Vertrauenswürdige Proxys“: Hinter einem Reverse-Proxy oder Tunnel zählen die Anfragebegrenzungen die Adresse jedes einzelnen Gastes\nLENA benötigt `web` 9.3.0 oder neuer, ältere Versionen schicken Gäste zur Anmeldeseite\nDer PIN-Dialog der Gästeseite öffnet sich nach dem Bestätigen mit Enter nicht mehr erneut\nDie Webinstanz wird in den Einstellungen aus einer Liste ausgewählt\nNeuer Tab „Protokoll“: was Gäste geschaltet haben und welche Versuche abgelehnt wurden, mit gekürzten IP-Adressen",
