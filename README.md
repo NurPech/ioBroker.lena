@@ -117,6 +117,8 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (m1kad0) while a device has not confirmed a command, guests keep seeing the value from before, also after a reload
 ### 0.1.2 (2026-12-25)
 * (m1kad0) the guest page is translated into all ioBroker languages
 * (m1kad0) guests see a change of a device only when the device has confirmed it

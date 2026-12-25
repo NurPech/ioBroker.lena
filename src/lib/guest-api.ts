@@ -7,7 +7,7 @@ import path from 'node:path';
 import type { LogReport } from './audit-log';
 import { censorIp, type LocalNetwork } from './censor-ip';
 import { checkWrite, parseGuardrails, resolveAccess, type Access } from './access';
-import type { Backend, ObjectInfo } from './backend';
+import type { Backend, ObjectInfo, StateValue } from './backend';
 import { clientIp, parseTrustedProxies } from './client-ip';
 import { RateLimiter } from './rate-limiter';
 import { isValidCode, verifyCode } from './secrets';
@@ -40,6 +40,16 @@ const MAX_BAD_LINK_SOURCES = 100;
  * can point to such a state.
  */
 const WITHOUT_ACK = ['0_userdata.', 'javascript.', 'alias.'];
+
+/**
+ * If the value of a state is what the device has, and not only a command for it
+ *
+ * @param id ID of the state
+ * @param ack The flag of the state
+ */
+function isConfirmed(id: string, ack: boolean): boolean {
+    return ack || WITHOUT_ACK.some(prefix => id.startsWith(prefix));
+}
 
 /** The networks of this server, for the censored addresses of the log */
 function ownNetworks(): LocalNetwork[] {
@@ -159,8 +169,10 @@ export class GuestApi {
     private badLinkTimer: unknown;
     private shares: Share[] = [];
     private readonly streams = new Set<Stream>();
-    /** How many streams wait for a state, to subscribe once and let go when nobody does */
-    private readonly interest = new Map<string, number>();
+    /** The states of all shares, subscribed so the last confirmed value is known when a command is not confirmed */
+    private watched = new Set<string>();
+    /** The last confirmed value by state ID */
+    private readonly confirmed = new Map<string, { val: unknown; ts: number }>();
     private pingTimer: unknown;
     private readonly sessionKey = randomBytes(32);
     private readonly files = new Map<string, Buffer>();
@@ -195,6 +207,7 @@ export class GuestApi {
      */
     public setShares(shares: Share[]): void {
         this.shares = shares;
+        this.watch(shares.filter(s => getShareStatus(s, this.now()) === 'active'));
         for (const stream of [...this.streams]) {
             const fresh = shares.find(s => s.id === stream.share.id);
             const stillValid =
@@ -207,10 +220,8 @@ export class GuestApi {
                 continue;
             }
             const changed = JSON.stringify(fresh.items) !== JSON.stringify(stream.share.items);
-            const oldIds = [...stream.keys.values()];
             stream.share = fresh;
             stream.keys = this.keysOf(fresh);
-            this.updateInterest(oldIds, [...stream.keys.values()]);
             this.scheduleExpiry(stream);
             if (changed) {
                 this.writeEvent(stream, 'reload', {});
@@ -225,11 +236,15 @@ export class GuestApi {
      * @param state The new state, `null` when it is gone
      */
     public onStateChange(id: string, state: ioBroker.State | null | undefined): void {
-        if (!this.interest.has(id)) {
+        if (!this.watched.has(id)) {
             return;
         }
-        // a command that the device has not confirmed yet is not its value
-        if (state && !state.ack && !WITHOUT_ACK.some(prefix => id.startsWith(prefix))) {
+        if (!state) {
+            this.confirmed.delete(id);
+        } else if (isConfirmed(id, state.ack)) {
+            this.confirmed.set(id, { val: state.val, ts: state.ts });
+        } else {
+            // a command that the device has not confirmed yet is not its value, the one before stays
             return;
         }
         this.pushState(id, state).catch(err => this.backend.log.debug(`Cannot push ${id}: ${String(err)}`));
@@ -240,6 +255,7 @@ export class GuestApi {
         for (const stream of [...this.streams]) {
             this.endStream(stream, false);
         }
+        this.watch([]);
         if (this.pingTimer !== undefined) {
             this.backend.clearInterval(this.pingTimer);
             this.pingTimer = undefined;
@@ -655,7 +671,6 @@ export class GuestApi {
         });
         const stream: Stream = { res, share, codeId, keys: this.keysOf(share), expiryTimer: undefined, closed: false };
         this.streams.add(stream);
-        this.updateInterest([], [...stream.keys.values()]);
         this.scheduleExpiry(stream);
         if (this.pingTimer === undefined) {
             this.pingTimer = this.backend.setInterval(() => {
@@ -695,7 +710,6 @@ export class GuestApi {
         stream.closed = true;
         this.backend.clearTimeout(stream.expiryTimer);
         this.streams.delete(stream);
-        this.updateInterest([...stream.keys.values()], []);
         stream.res.end();
         if (this.streams.size === 0 && this.pingTimer !== undefined) {
             this.backend.clearInterval(this.pingTimer);
@@ -713,29 +727,51 @@ export class GuestApi {
         stream.expiryTimer = this.backend.setTimeout(() => this.scheduleExpiry(stream), Math.min(left, MAX_TIMER_MS));
     }
 
-    private updateInterest(before: string[], after: string[]): void {
-        const added = after.filter(id => !before.includes(id));
-        const removed = before.filter(id => !after.includes(id));
-        for (const id of added) {
-            const count = this.interest.get(id) ?? 0;
-            this.interest.set(id, count + 1);
-            if (count === 0) {
+    /**
+     * Subscribes to the states of these shares and lets go of all others
+     *
+     * @param shares The shares that work
+     */
+    private watch(shares: Share[]): void {
+        const wanted = new Set(shares.flatMap(s => s.items.map(i => i.id)));
+        for (const id of wanted) {
+            if (!this.watched.has(id)) {
                 this.backend
                     .subscribe(id)
+                    .then(() => this.currentState(id))
                     .catch(err => this.backend.log.debug(`Cannot subscribe ${id}: ${String(err)}`));
             }
         }
-        for (const id of removed) {
-            const count = (this.interest.get(id) ?? 1) - 1;
-            if (count <= 0) {
-                this.interest.delete(id);
+        for (const id of this.watched) {
+            if (!wanted.has(id)) {
+                this.confirmed.delete(id);
                 this.backend
                     .unsubscribe(id)
                     .catch(err => this.backend.log.debug(`Cannot unsubscribe ${id}: ${String(err)}`));
-            } else {
-                this.interest.set(id, count);
             }
         }
+        this.watched = wanted;
+    }
+
+    /**
+     * The value of a state as far as it is confirmed: while a command waits for the device, the value before it.
+     * `null` if there is none, or if no confirmed value is known since the start.
+     *
+     * @param id ID of the state
+     */
+    private async currentState(id: string): Promise<Omit<StateValue, 'ack'> | null> {
+        const state = await this.backend.getState(id);
+        if (!state) {
+            return null;
+        }
+        if (!isConfirmed(id, state.ack)) {
+            return this.confirmed.get(id) ?? null;
+        }
+        const value = { val: state.val, ts: state.ts };
+        if (this.watched.has(id)) {
+            this.confirmed.set(id, value);
+        }
+        return value;
     }
 
     private async pushState(id: string, state: ioBroker.State | null | undefined): Promise<void> {
@@ -777,7 +813,7 @@ export class GuestApi {
                     return null;
                 }
                 const { access, obj } = resolved;
-                const state = access.readable ? await this.backend.getState(item.id) : null;
+                const state = access.readable ? await this.currentState(item.id) : null;
                 const view: ViewItem = {
                     key: itemKey(share.id, item.id),
                     name: displayName(obj.common.name, this.language, item.id),

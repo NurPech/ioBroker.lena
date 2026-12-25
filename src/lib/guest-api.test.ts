@@ -161,10 +161,10 @@ describe('GuestApi', () => {
             BROKEN,
             stateObject({ type: 'boolean', name: 'Broken', custom: { 'lena.0': { min: 'abc' } } }),
         );
-        backend.states.set(THERMO, { val: 21, ts: 1000 });
-        backend.states.set(LAMP, { val: false, ts: 2000 });
-        backend.states.set(LOCK, { val: true, ts: 3000 });
-        backend.states.set(SECRET_STATE, { val: 'topsecret', ts: 4000 });
+        backend.states.set(THERMO, { val: 21, ts: 1000, ack: true });
+        backend.states.set(LAMP, { val: false, ts: 2000, ack: true });
+        backend.states.set(LOCK, { val: true, ts: 3000, ack: true });
+        backend.states.set(SECRET_STATE, { val: 'topsecret', ts: 4000, ack: true });
         api = new GuestApi({ backend, namespace: 'lena.0', language: 'en' });
         api.setShares([makeShare()]);
         server = createServer((req, res) => {
@@ -669,29 +669,38 @@ describe('GuestApi', () => {
             stream.close();
         });
 
-        it('gives back the subscriptions when the stream is closed', async () => {
+        it('keeps the subscriptions while a share needs them', async () => {
             const stream = await openStream();
             await stream.next();
             stream.close();
-            for (let i = 0; i < 50 && backend.subscribed.size > 0; i++) {
-                await new Promise(resolve => setTimeout(resolve, 20));
-            }
+            await new Promise(resolve => setTimeout(resolve, 100));
+            assert.ok(backend.subscribed.has(THERMO) && backend.subscribed.has(LAMP));
+            api.setShares([makeShare({ revoked: true })]);
             assert.equal(backend.subscribed.size, 0);
         });
 
-        it('subscribes once for several streams and lets go with the last one', async () => {
-            const a = await openStream();
-            const b = await openStream();
-            await a.next();
-            await b.next();
-            a.close();
-            await new Promise(resolve => setTimeout(resolve, 100));
-            assert.ok(backend.subscribed.has(LAMP));
-            b.close();
-            for (let i = 0; i < 50 && backend.subscribed.size > 0; i++) {
-                await new Promise(resolve => setTimeout(resolve, 20));
-            }
+        it('gives back the subscriptions when it is unloaded', () => {
+            api.unload();
             assert.equal(backend.subscribed.size, 0);
+        });
+
+        it('keeps the value from before while a command is not confirmed', async () => {
+            const thermostat = async (): Promise<unknown> => (await call('GET', '/lena/api/view')).body.items[0].value;
+            assert.equal(await thermostat(), 21);
+            backend.states.set(THERMO, { val: 22, ts: 5000, ack: false });
+            api.onStateChange(THERMO, { val: 22, ts: 5000, ack: false, from: 'x', lc: 5000 });
+            assert.equal(await thermostat(), 21);
+            backend.states.set(THERMO, { val: 22, ts: 6000, ack: true });
+            api.onStateChange(THERMO, { val: 22, ts: 6000, ack: true, from: 'x', lc: 6000 });
+            assert.equal(await thermostat(), 22);
+        });
+
+        it('has no value when no confirmed one is known', async () => {
+            const id = 'hm-rpc.0.new.STATE';
+            backend.objects.set(id, stateObject({ type: 'boolean', name: 'New' }));
+            backend.states.set(id, { val: true, ts: 5000, ack: false });
+            api.setShares([makeShare({ items: [{ id, mode: 'write' }] })]);
+            assert.equal((await call('GET', '/lena/api/view')).body.items[0].value, null);
         });
 
         it('limits the streams per share', async () => {
