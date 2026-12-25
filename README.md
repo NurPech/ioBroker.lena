@@ -61,6 +61,12 @@ the addresses of your proxies, not your whole home network: whoever is trusted c
 
 LENA needs `web` 9.3.0 or newer.
 
+## What a guest sees as the value
+
+A value counts when the device has confirmed it (`ack`). While a command is not confirmed, the guest keeps seeing the value
+from before. States below `0_userdata.`, `javascript.` and `alias.` are often written without `ack`, so their values are
+always shown, also an unconfirmed command for a device behind an alias.
+
 ## Creating a share
 
 1. Open the tab **Shares** in the settings of the LENA instance and create a share.
@@ -117,6 +123,10 @@ The link of a new share is only in the answer of `createShare` and `rotateSecret
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (m1kad0) guest page: a switch without a known value offers "On" and "Off" instead of guessing
+* (m1kad0) the README explains which value a guest sees
+
 ### 0.1.4 (2026-12-25)
 * (m1kad0) corrected wrong translations in the version news
 

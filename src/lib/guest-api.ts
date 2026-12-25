@@ -541,7 +541,7 @@ export class GuestApi {
         } else if (name === 'set') {
             await this.handleSet(req, res, auth.share, auth.codeId);
         } else {
-            this.handleStream(req, res, auth.share, auth.codeId);
+            this.handleStream(res, auth.share, auth.codeId);
         }
     }
 
@@ -655,7 +655,7 @@ export class GuestApi {
         this.sendJson(res, 200, { ok: true });
     }
 
-    private handleStream(req: HttpRequest, res: ServerResponse, share: Share, codeId: string | undefined): void {
+    private handleStream(res: ServerResponse, share: Share, codeId: string | undefined): void {
         const ofShare = [...this.streams].filter(s => s.share.id === share.id).length;
         if (this.streams.size >= MAX_STREAMS || ofShare >= MAX_STREAMS_PER_SHARE) {
             this.sendJson(res, 503, { error: 'too-many-streams' }, { 'Retry-After': '30' });
